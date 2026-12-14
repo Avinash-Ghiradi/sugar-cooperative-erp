@@ -47,6 +47,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   buildA4ReceiptsHtml,
+  buildSmallCounterPaymentReceiptHtml,
   openPrintDialog,
   getReceiptQRDataUrl,
   COOP_HANDSHAKE_BASE64,
@@ -169,6 +170,22 @@ export default function SugarDispenseModule() {
   const [allotmentHistory, setAllotmentHistory] = useState([]);
   const [isAlreadyAllotted, setIsAlreadyAllotted] = useState(false);
   const [existingAllotmentRecord, setExistingAllotmentRecord] = useState(null);
+
+  // Counter Share Balance Payment (< ₹2,000) + Small Receipt
+  const [counterPayAmount, setCounterPayAmount] = useState('');
+  const [counterReceiptNo, setCounterReceiptNo] = useState('');
+  const [counterPayMode, setCounterPayMode] = useState('Cash');
+  const [isPayingShareBalance, setIsPayingShareBalance] = useState(false);
+  const [lastShareBalanceReceipt, setLastShareBalanceReceipt] = useState(null);
+
+  const paidShareCapital = useMemo(() => {
+    if (!selectedShareholder) return 0;
+    const rAmt = parseFloat(selectedShareholder.receipt_amount) || 0;
+    const aAmt = parseFloat(selectedShareholder.amount) || 0;
+    const addAmt = parseFloat(selectedShareholder.additional_amount) || 0;
+    const tAmt = parseFloat(selectedShareholder.total_amount) || 0;
+    return tAmt > 0 ? tAmt : (rAmt + aAmt + addAmt);
+  }, [selectedShareholder]);
 
   // Form Fields (Initialized from saved settings, default: 30 kg @ ₹30/kg)
   const [allottedKg, setAllottedKg] = useState(() => {
@@ -674,12 +691,31 @@ export default function SugarDispenseModule() {
       setSelectedShareholder(null);
       setIsAlreadyAllotted(false);
       setExistingAllotmentRecord(null);
+      setLastShareBalanceReceipt(null);
+      setCounterPayAmount('');
+      setCounterReceiptNo('');
       setAllottedKg(activeKgPerShare);
       setRatePerKg(activeSugarRate);
       return;
     }
 
     setSelectedShareholder(holder);
+    setLastShareBalanceReceipt(null);
+
+    // Check if shareholder paid below ₹2,000
+    const rAmt = parseFloat(holder.receipt_amount) || 0;
+    const aAmt = parseFloat(holder.amount) || 0;
+    const addAmt = parseFloat(holder.additional_amount) || 0;
+    const tAmt = parseFloat(holder.total_amount) || 0;
+    const paidCap = tAmt > 0 ? tAmt : (rAmt + aAmt + addAmt);
+    const yearCodeForCounter = settings?.receipt_year_code || '202627';
+    if (paidCap < 2000) {
+      setCounterPayAmount(String(Math.max(0, 2000 - paidCap)));
+      setCounterReceiptNo(`ಕೌಂ/${yearCodeForCounter}/${holder.share_no || holder.id}`);
+    } else {
+      setCounterPayAmount('');
+      setCounterReceiptNo('');
+    }
 
     // Compute active shares
     const sharesCount = getShareholderSharesCount(holder);
@@ -1130,6 +1166,101 @@ export default function SugarDispenseModule() {
     } catch (err) {
       console.error('Receipt print error:', err);
       showToast('ರಶೀದಿ ಮುದ್ರಣದಲ್ಲಿ ದೋಷ: ' + err.message, 'error');
+    }
+  };
+
+  // Print Small Counter Receipt for Share Balance (< ₹2,000)
+  const handlePrintSmallShareReceipt = (receiptData) => {
+    if (!receiptData) return;
+    const html = buildSmallCounterPaymentReceiptHtml(receiptData, {
+      companyLogo: companyLogo || DEFAULT_LOGO_PATH
+    });
+    openPrintDialog(html);
+  };
+
+  // Pay remaining share balance (< ₹2,000) at Counter & Print Small Receipt
+  const handlePayShareBalanceAndPrintSmallReceipt = async () => {
+    if (!selectedShareholder) return;
+    const payAmt = parseFloat(counterPayAmount);
+    if (!payAmt || payAmt <= 0) {
+      showToast('ದಯವಿಟ್ಟು ಮಾನ್ಯವಾದ ಬಾಕಿ ಮೊತ್ತ ನಮೂದಿಸಿ', 'warning');
+      return;
+    }
+
+    setIsPayingShareBalance(true);
+    try {
+      const prevPaid = paidShareCapital;
+      const newTotal = prevPaid + payAmt;
+      const prevSecondAmt = parseFloat(selectedShareholder.amount) || 0;
+      const todayIso = new Date().toISOString().split('T')[0];
+      const todayDisplay = new Date().toLocaleDateString('en-GB');
+      const recNo = (counterReceiptNo || '').trim() || `ಕೌಂ/${settings?.receipt_year_code || '202627'}/${selectedShareholder.share_no || selectedShareholder.id}`;
+      const newSharesCount = newTotal >= 2000 ? Math.floor(newTotal / 2000) : 0;
+
+      const updatePayload = {
+        amount: prevSecondAmt + payAmt,
+        reciept: recNo,
+        date: todayIso,
+        total_amount: newTotal,
+        number_of_shares: newSharesCount
+      };
+
+      const identifier = selectedShareholder.id || selectedShareholder.share_no;
+      const updRes = await ApiService.updateShareholder(identifier, updatePayload);
+      if (updRes && updRes.success === false) {
+        throw new Error(updRes.message || 'Shareholder update failed');
+      }
+
+      // Log financial transaction for counter share balance payment
+      await ApiService.addTransaction({
+        shareholder_id: selectedShareholder.share_no || selectedShareholder.id,
+        type: 'Share Balance Payment',
+        share_number: selectedShareholder.share_no,
+        number_of_shares: newSharesCount || 1,
+        amount: payAmt,
+        tx_kind: 'Credit',
+        reference_no: recNo,
+        payment_mode: counterPayMode,
+        remarks: `Counter share balance payment (Prev: ₹${prevPaid}, Paid: ₹${payAmt}, Total: ₹${newTotal})`
+      }).catch(() => {});
+
+      const updatedHolder = {
+        ...selectedShareholder,
+        ...updatePayload
+      };
+      setSelectedShareholder(updatedHolder);
+      setAllShareholders(prev => prev.map(s =>
+        (String(s.id) === String(selectedShareholder.id) || String(s.share_no) === String(selectedShareholder.share_no))
+          ? { ...s, ...updatePayload }
+          : s
+      ));
+
+      // Update allottedKg if they just completed their 1st full share
+      const activeKgPerShare = parseFloat(settings?.kg_per_share) || 30;
+      setAllottedKg(Math.max(1, newSharesCount) * activeKgPerShare);
+
+      const smallReceiptData = {
+        share_no: selectedShareholder.share_no,
+        shareholder_name: selectedShareholder.shareholder_name || selectedShareholder.name || selectedShareholder.full_name || 'Member',
+        village: selectedShareholder.place || selectedShareholder.village || selectedShareholder.village_name || '',
+        category: selectedShareholder.schedule_cast || selectedShareholder.category || 'ಅ - ವರ್ಗ',
+        receipt_no: recNo,
+        previous_paid: prevPaid,
+        paid_now: payAmt,
+        new_total: newTotal,
+        payment_mode: counterPayMode,
+        operator_name: weighmanName || currentUserDisplayName,
+        date: todayDisplay
+      };
+      setLastShareBalanceReceipt(smallReceiptData);
+      playChime('success');
+      showToast(`₹${payAmt.toLocaleString()} ಶೇರು ಬಾಕಿ ಪಾವತಿ ದಾಖಲಾಗಿದೆ! ಸಣ್ಣ ರಶೀದಿ ತೆರೆಯಲಾಗುತ್ತಿದೆ...`, 'success');
+      handlePrintSmallShareReceipt(smallReceiptData);
+    } catch (err) {
+      playChime('warning');
+      showToast('ಶೇರು ಬಾಕಿ ಪಾವತಿ ವಿಫಲವಾಗಿದೆ: ' + err.message, 'error');
+    } finally {
+      setIsPayingShareBalance(false);
     }
   };
 
@@ -1599,6 +1730,99 @@ export default function SugarDispenseModule() {
                     <X className="w-4 h-4" />
                   </button>
                 </div>
+
+                {/* BELOW ₹2,000 SHARE BALANCE COUNTER PAYMENT & SMALL RECEIPT */}
+                {(paidShareCapital < 2000 || lastShareBalanceReceipt) && (
+                  <div className={`p-4 rounded-2xl border-2 text-xs space-y-3 animate-fadeIn ${
+                    paidShareCapital < 2000
+                      ? 'bg-rose-950/50 border-rose-500/70 text-rose-100'
+                      : 'bg-emerald-950/50 border-emerald-500/70 text-emerald-100'
+                  }`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 font-black text-sm">
+                        <Banknote className={`w-5 h-5 ${paidShareCapital < 2000 ? 'text-rose-400' : 'text-emerald-400'}`} />
+                        <span>
+                          {paidShareCapital < 2000
+                            ? `₹2,000 ಕ್ಕಿಂತ ಕಡಿಮೆ ಶೇರು ಪಾವತಿ — ಕೌಂಟರ್ ಬಾಕಿ ಪಾವತಿ`
+                            : `ಶೇರು ಬಾಕಿ ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿದೆ (₹${paidShareCapital.toLocaleString()})`}
+                        </span>
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${
+                        paidShareCapital < 2000
+                          ? 'bg-rose-900 text-rose-200 border border-rose-500/50'
+                          : 'bg-emerald-900 text-emerald-200 border border-emerald-500/50'
+                      }`}>
+                        ಪಾವತಿಸಿದ ಶೇರು: ₹{paidShareCapital.toLocaleString()} / ₹2,000
+                      </span>
+                    </div>
+
+                    {paidShareCapital < 2000 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div>
+                          <label className="block text-[10px] font-bold text-rose-200 mb-1">
+                            ಪಾವತಿಸಬೇಕಾದ ಬಾಕಿ (₹)
+                          </label>
+                          <input
+                            type="number"
+                            step="any"
+                            value={counterPayAmount}
+                            onChange={(e) => setCounterPayAmount(e.target.value)}
+                            className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3 py-1.5 text-xs text-white font-mono font-bold outline-none focus:border-emerald-400"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-rose-200 mb-1">
+                            ರಶೀದಿ ಸಂಖ್ಯೆ (Receipt No)
+                          </label>
+                          <input
+                            type="text"
+                            value={counterReceiptNo}
+                            onChange={(e) => setCounterReceiptNo(e.target.value)}
+                            className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3 py-1.5 text-xs text-white font-mono outline-none focus:border-emerald-400"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-rose-200 mb-1">
+                            ಪಾವತಿ ವಿಧಾನ (Mode)
+                          </label>
+                          <select
+                            value={counterPayMode}
+                            onChange={(e) => setCounterPayMode(e.target.value)}
+                            className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-emerald-400"
+                          >
+                            <option value="Cash">💵 ನಗದು (Cash)</option>
+                            <option value="UPI">📱 UPI / QR</option>
+                            <option value="Bank">🏦 ಬ್ಯಾಂಕ್ (Bank)</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      {paidShareCapital < 2000 && (
+                        <button
+                          type="button"
+                          disabled={isPayingShareBalance}
+                          onClick={handlePayShareBalanceAndPrintSmallReceipt}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>{isPayingShareBalance ? 'ದಾಖಲಿಸಲಾಗುತ್ತಿದೆ...' : 'ಪಾವತಿ ದಾಖಲಿಸಿ & ಸಣ್ಣ ರಶೀದಿ ಮುದ್ರಿಸಿ (Pay & Small Receipt)'}</span>
+                        </button>
+                      )}
+                      {lastShareBalanceReceipt && (
+                        <button
+                          type="button"
+                          onClick={() => handlePrintSmallShareReceipt(lastShareBalanceReceipt)}
+                          className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/50 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>ಸಣ್ಣ ರಶೀದಿ ಮರುಮುದ್ರಿಸಿ (Reprint Small Receipt)</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* DUPLICATE ALLOTMENT ALERT */}
                 {isAlreadyAllotted && existingAllotmentRecord && (
