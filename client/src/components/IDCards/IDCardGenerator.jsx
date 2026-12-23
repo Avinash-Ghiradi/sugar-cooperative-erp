@@ -1170,12 +1170,12 @@ export default function IDCardGenerator() {
                           <span className="id-card-guide-cut-text">✂ Cut</span>
                         </div>
 
-                        {/* Combined Pair Container with Outer Cut Border & Center Fold Line */}
+                        {/* Combined Pair Container with Outer Cut Border & Center Fold Line (Back on Left, Front on Right) */}
                         <div className="id-card-a4-member-pair">
                           <div className="id-card-print-single">
                             <OfficialShareholderIDCard
                               shareholder={sh}
-                              side="Front"
+                              side="Back"
                               showSeal={showSeal}
                               cardSize={cardSize}
                               customLogo={customSettings.customLogo}
@@ -1194,7 +1194,7 @@ export default function IDCardGenerator() {
                           <div className="id-card-print-single">
                             <OfficialShareholderIDCard
                               shareholder={sh}
-                              side="Back"
+                              side="Front"
                               showSeal={showSeal}
                               cardSize={cardSize}
                               customLogo={customSettings.customLogo}
