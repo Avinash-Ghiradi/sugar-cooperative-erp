@@ -506,7 +506,7 @@ export default function OfficialShareholderIDCard({
                 {/* 2. SUB-HEADER: ID Card No (Left) + Center Badge (ಗುರುತಿನ ಚೀಟಿ) */}
                 <div className="flex items-center justify-between">
                   {/* Left Side: ID Card No */}
-                  <span className="text-[7.5px] font-bold text-slate-800 tracking-tight font-mono">
+                  <span className="text-[7.5px] font-extrabold text-black tracking-tight font-mono">
                     ID Card N: 2025-26/02/{shareNo}
                   </span>
 
@@ -533,38 +533,38 @@ export default function OfficialShareholderIDCard({
                 <div className="flex items-center justify-between gap-1.5 my-auto">
                   {/* Left: Shareholder Information with Perfect 3-Column Alignment in Google Anek Kannada */}
                   <div className="flex-1 min-w-0 pr-1">
-                    <div className="grid grid-cols-[auto_auto_1fr] items-baseline gap-x-1.5 gap-y-0.5 text-slate-950">
+                    <div className="grid grid-cols-[auto_auto_1fr] items-baseline gap-x-1.5 gap-y-0.5 text-black">
                       {/* Line 1: ಶೇರು ನಂ */}
-                      <span className="font-extrabold text-[11px] text-slate-900 whitespace-nowrap">
+                      <span className="font-black text-[11px] text-black whitespace-nowrap">
                         ಶೇರು ನಂ
                       </span>
-                      <span className="font-extrabold text-[11px] text-slate-900">:</span>
-                      <span className="font-black text-[11.5px] text-slate-950 truncate">
-                        {shareNo} <span className="text-[10px] font-bold text-slate-700">(“{classLetter}” – {sharesCount})</span>
+                      <span className="font-black text-[11px] text-black">:</span>
+                      <span className="font-black text-[11.5px] text-black truncate">
+                        {shareNo} <span className="text-[10.5px] font-black text-black">(“{classLetter}” – {sharesCount})</span>
                       </span>
 
                       {/* Line 2: ಸದಸ್ಯರ ಹೆಸರು */}
-                      <span className="font-extrabold text-[11px] text-slate-900 whitespace-nowrap">
+                      <span className="font-black text-[11px] text-black whitespace-nowrap">
                         ಸದಸ್ಯರ ಹೆಸರು
                       </span>
-                      <span className="font-extrabold text-[11px] text-slate-900">:</span>
-                      <span className="font-black text-[11.5px] text-slate-950 truncate" title={memberName}>
+                      <span className="font-black text-[11px] text-black">:</span>
+                      <span className="font-black text-[11.5px] text-black truncate" title={memberName}>
                         {memberName}
                       </span>
 
                       {/* Line 3: ಸ್ಥಳ */}
-                      <span className="font-extrabold text-[11px] text-slate-900 whitespace-nowrap">
+                      <span className="font-black text-[11px] text-black whitespace-nowrap">
                         ಸ್ಥಳ
                       </span>
-                      <span className="font-extrabold text-[11px] text-slate-900">:</span>
-                      <span className="font-extrabold text-[11px] text-slate-950 truncate">
+                      <span className="font-black text-[11px] text-black">:</span>
+                      <span className="font-black text-[11px] text-black truncate">
                         ಸಾ॥ {placeName}
                       </span>
 
                       {/* Line 4: ತಾಲ್ಲೂಕು & ಜಿಲ್ಲೆ (Indented directly under village name in column 3) */}
                       <span></span>
                       <span></span>
-                      <span className="font-extrabold text-[10px] text-slate-900 leading-tight">
+                      <span className="font-black text-[10px] text-black leading-tight">
                         ತಾ॥ {talukName} ಜಿ॥ {districtName}
                       </span>
                     </div>
@@ -667,7 +667,7 @@ export default function OfficialShareholderIDCard({
                 <h3 className="font-black text-[11px] text-emerald-900 leading-tight">
                   ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ., ಮರಗೂರ - 586204
                 </h3>
-                <p className="text-[7.5px] font-bold text-slate-600">
+                <p className="text-[7.5px] font-extrabold text-slate-900">
                   Shree Bheemashankar Co-operative Sugar Factory, Margur - 586204, Tq|| Chadachan, Dist|| Vijayapur
                 </p>
               </div>
@@ -689,8 +689,8 @@ export default function OfficialShareholderIDCard({
                   </div>
 
                   {/* Statutory Rules / ಮುಖ್ಯ ಸೂಚನೆಗಳು */}
-                  <div className="text-[7.2px] text-slate-700 space-y-0.5 pt-1">
-                    <div className="font-bold text-slate-900 text-[7.8px]">ಮುಖ್ಯ ಸೂಚನೆಗಳು:</div>
+                  <div className="text-[7.2px] font-semibold text-black space-y-0.5 pt-1">
+                    <div className="font-black text-black text-[7.8px]">ಮುಖ್ಯ ಸೂಚನೆಗಳು:</div>
                     <div>1. ವಾರ್ಷಿಕ ಮಹಾಸಭೆ, ಚುನಾವಣೆ ಮತ್ತು ಸಭೆಗಳಿಗೆ ಈ ಕಾರ್ಡ್ ಕಡ್ಡಾಯ.</div>
                     <div>2. ಕಬ್ಬು ಸರಬರಾಜು, ಬಿಲ್ಲು ಪಾವತಿ ಮತ್ತು ಸಕ್ಕರೆ ಕೋಟಾಗೆ ಹಾಜರುಪಡಿಸಿ.</div>
                     <div>3. ಗೇಟ್‌ನಲ್ಲಿ ಹಾಜರಾತಿಗಾಗಿ ಬಲಭಾಗದ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</div>
@@ -715,7 +715,7 @@ export default function OfficialShareholderIDCard({
                       <div className="text-[8px] font-mono font-black text-emerald-900">
                         #{shareNo}
                       </div>
-                      <div className="text-[6px] font-bold text-slate-600 uppercase">
+                      <div className="text-[6px] font-extrabold text-slate-900 uppercase">
                         AGM Attendance
                       </div>
                     </div>
