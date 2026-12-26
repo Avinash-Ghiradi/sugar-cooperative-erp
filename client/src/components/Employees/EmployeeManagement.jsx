@@ -69,6 +69,7 @@ export default function EmployeeManagement() {
     emergency_contact: '',
     epf_uan_no: '',
     salary_grade: '',
+    monthly_salary: '',
     role: 'Employee',
     password: 'Shares123',
     photo_url: '',
@@ -1090,9 +1091,23 @@ export default function EmployeeManagement() {
                   <label className="block text-slate-400 mb-1 font-semibold">ಇಪಿಎಫ್ / ಯುಎಎನ್ (EPF / UAN No)</label>
                   <input
                     type="text"
-                    value={formData.epf_uan_no}
+                    value={formData.epf_uan_no || ''}
                     onChange={(e) => setFormData({ ...formData, epf_uan_no: e.target.value })}
-                    placeholder="UAN-100293847500"
+                    placeholder="UAN / EPF ಸಂಖ್ಯೆ"
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-mono"
+                  />
+                </div>
+
+                {/* Monthly Salary */}
+                <div>
+                  <label className="block text-slate-400 mb-1 font-semibold">ಮಾಸಿಕ ವೇತನ (Monthly Salary ₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={formData.monthly_salary || formData.salary_grade || ''}
+                    onChange={(e) => setFormData({ ...formData, monthly_salary: e.target.value, salary_grade: e.target.value })}
+                    placeholder="ಉದಾ: 25000"
                     className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-100 font-mono"
                   />
                 </div>
