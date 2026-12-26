@@ -17,7 +17,7 @@ import {
 import {
   Briefcase, Plus, Search, Edit, Trash2, CheckCircle2, XCircle, X, Save, KeyRound, EyeOff, ShieldCheck,
   Printer, QrCode, User, Phone, Heart, Award, Shield, FileSpreadsheet,
-  Camera, Upload, Eye, SlidersHorizontal, RefreshCw, Check, Sparkles, AlertTriangle, Palette, Sliders, Layers, RotateCcw, Image as ImageIcon, Calendar
+  Camera, Upload, Eye, SlidersHorizontal, RefreshCw, Check, Sparkles, AlertTriangle, Palette, Sliders, Layers, RotateCcw, Image as ImageIcon, Calendar, IndianRupee
 } from 'lucide-react';
 import StaffAttendanceCalendar from './StaffAttendanceCalendar';
 
@@ -580,13 +580,27 @@ export default function EmployeeManagement() {
             <Calendar className="w-4 h-4" />
             <span>ಹಾಜರಾತಿ ಕ್ಯಾಲೆಂಡರ್ (Attendance / Leave / EL / Absent)</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('salary')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'salary'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
+                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            <IndianRupee className="w-4 h-4" />
+            <span>ವೇತನ ಅಪ್‌ಡೇಟ್ & 12% PF (Salary & PF)</span>
+          </button>
         </div>
       </div>
 
-      {activeTab === 'attendance' ? (
+      {(activeTab === 'attendance' || activeTab === 'salary') ? (
         <StaffAttendanceCalendar
           employees={employees}
           initialEmployee={calendarInitialEmp}
+          initialViewMode={activeTab === 'salary' ? 'salary' : 'calendar'}
           showToast={showToast}
         />
       ) : (

@@ -127,6 +127,7 @@ function playScanChime(ok = true) {
 export default function StaffAttendanceCalendar({
   employees = [],
   initialEmployee = null,
+  initialViewMode = 'calendar',
   showToast = () => {}
 }) {
   const now = new Date();
@@ -134,7 +135,7 @@ export default function StaffAttendanceCalendar({
 
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
-  const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'summary' | 'salary'
+  const [viewMode, setViewMode] = useState(initialViewMode || 'calendar'); // 'calendar' | 'summary' | 'salary'
   const [selectedEmpKey, setSelectedEmpKey] = useState(() =>
     initialEmployee ? getEmpKey(initialEmployee) : (employees[0] ? getEmpKey(employees[0]) : '')
   );
@@ -187,9 +188,15 @@ export default function StaffAttendanceCalendar({
   useEffect(() => {
     if (initialEmployee) {
       setSelectedEmpKey(getEmpKey(initialEmployee));
-      setViewMode('calendar');
+      setViewMode(initialViewMode || 'calendar');
     }
-  }, [initialEmployee]);
+  }, [initialEmployee, initialViewMode]);
+
+  useEffect(() => {
+    if (initialViewMode) {
+      setViewMode(initialViewMode);
+    }
+  }, [initialViewMode]);
 
   useEffect(() => {
     if (!selectedEmpKey && employees.length > 0) {
@@ -557,7 +564,9 @@ export default function StaffAttendanceCalendar({
     const perDaySalary = daysInMonth > 0 ? (monthlySalary / daysInMonth) : 0;
     const deduction = Math.round(counts.A * perDaySalary);
     const payableDays = Math.max(0, daysInMonth - counts.A);
-    const netSalary = Math.max(0, Math.round(monthlySalary - deduction));
+    const earnedGross = Math.max(0, Math.round(monthlySalary - deduction));
+    const pfDeduction = Math.round(earnedGross * 0.12); // 12% PF deduction
+    const netSalary = Math.max(0, earnedGross - pfDeduction);
 
     return {
       ...counts,
@@ -566,27 +575,31 @@ export default function StaffAttendanceCalendar({
       monthlySalary,
       perDaySalary,
       deduction,
+      earnedGross,
+      pfDeduction,
       netSalary
     };
   }, [attendanceStore, daysInMonth, getEmployeeMonthlySalary, holidayDateMap, monthKey, year]);
 
   const selectedStats = selectedEmployee
     ? getEmployeeMonthlyStats(selectedEmployee)
-    : { P: 0, L: 0, EL: 0, A: 0, H: 0, monthlySalary: 0, netSalary: 0 };
+    : { P: 0, L: 0, EL: 0, A: 0, H: 0, monthlySalary: 0, deduction: 0, pfDeduction: 0, netSalary: 0 };
   const selectedDaysMap = selectedEmployee ? (attendanceStore[monthKey]?.[getEmpKey(selectedEmployee)] || {}) : {};
 
   // Total payroll across all employees
   const totalPayrollSummary = useMemo(() => {
     let totalGross = 0;
     let totalDeduction = 0;
+    let totalPf = 0;
     let totalNet = 0;
     for (const emp of employees) {
       const st = getEmployeeMonthlyStats(emp);
       totalGross += st.monthlySalary;
       totalDeduction += st.deduction;
+      totalPf += st.pfDeduction;
       totalNet += st.netSalary;
     }
-    return { totalGross, totalDeduction, totalNet };
+    return { totalGross, totalDeduction, totalPf, totalNet };
   }, [employees, getEmployeeMonthlyStats]);
 
   // Save monthly salary calculation archive to localStorage + Cloud DB
@@ -653,6 +666,7 @@ export default function StaffAttendanceCalendar({
         'Absent (A)': st.A,
         'Payable Days': st.payableDays,
         'Absent Deduction (₹)': st.deduction,
+        'PF 12% Deduction (₹)': st.pfDeduction,
         'Net Payable Salary (₹)': st.netSalary
       };
       for (let d = 1; d <= daysInMonth; d++) {
@@ -1151,7 +1165,7 @@ export default function StaffAttendanceCalendar({
                     ಪೂರ್ಣ ವೇತನ ಪಟ್ಟಿ →
                   </button>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
                     <div className="text-[10px] text-slate-400">ಮಾಸಿಕ ವೇತನ</div>
                     <div className="text-xs font-black text-slate-100 font-mono">₹{selectedStats.monthlySalary.toLocaleString('en-IN')}</div>
@@ -1159,6 +1173,10 @@ export default function StaffAttendanceCalendar({
                   <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
                     <div className="text-[10px] text-rose-300">ಗೈರು ಕಡಿತ ({selectedStats.A}d)</div>
                     <div className="text-xs font-black text-rose-400 font-mono">-₹{(selectedStats.deduction || 0).toLocaleString('en-IN')}</div>
+                  </div>
+                  <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
+                    <div className="text-[10px] text-amber-300">PF (12%)</div>
+                    <div className="text-xs font-black text-amber-400 font-mono">-₹{(selectedStats.pfDeduction || 0).toLocaleString('en-IN')}</div>
                   </div>
                   <div className="bg-emerald-950/50 border border-emerald-700/70 rounded-xl p-2">
                     <div className="text-[10px] text-emerald-300">ನಿವ್ವಳ ವೇತನ</div>
@@ -1265,7 +1283,7 @@ export default function StaffAttendanceCalendar({
                 <span>ಮಾಸಿಕ ವೇತನ ಲೆಕ್ಕಾಚಾರ (Salary Calculation) — {KANNADA_MONTHS[month]} {year}</span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                ತಿಂಗಳ ದಿನಗಳು: <strong className="text-slate-200">{daysInMonth}</strong> • ಸರ್ಕಾರಿ ರಜೆಗಳು: <strong className="text-violet-300">{detectedMonthHolidays.length}</strong> • ಸೂತ್ರ: ನಿವ್ವಳ ವೇತನ = ಮಾಸಿಕ ವೇತನ − (ಗೈರು ದಿನಗಳು × ದಿನದ ವೇತನ)
+                ತಿಂಗಳ ದಿನಗಳು: <strong className="text-slate-200">{daysInMonth}</strong> • ಸರ್ಕಾರಿ ರಜೆಗಳು: <strong className="text-violet-300">{detectedMonthHolidays.length}</strong> • ಸೂತ್ರ: ನಿವ್ವಳ ವೇತನ = (ಮಾಸಿಕ ವೇತನ − ಗೈರು ಕಡಿತ) − 12% PF
               </p>
             </div>
 
@@ -1292,6 +1310,7 @@ export default function StaffAttendanceCalendar({
                   <th className="py-2.5 px-2 text-center text-rose-400">A (ಗೈರು)</th>
                   <th className="py-2.5 px-3 text-center">ವೇತನ ದಿನಗಳು</th>
                   <th className="py-2.5 px-3 text-right text-rose-300">ಗೈರು ಕಡಿತ (₹)</th>
+                  <th className="py-2.5 px-3 text-right text-amber-300">PF 12% (₹)</th>
                   <th className="py-2.5 px-4 text-right text-emerald-300">ನಿವ್ವಳ ವೇತನ (₹)</th>
                 </tr>
               </thead>
@@ -1327,6 +1346,9 @@ export default function StaffAttendanceCalendar({
                       <td className="py-2 px-3 text-right font-mono text-rose-300">
                         {st.deduction > 0 ? `-₹${st.deduction.toLocaleString('en-IN')}` : '₹0'}
                       </td>
+                      <td className="py-2 px-3 text-right font-mono text-amber-300">
+                        {st.pfDeduction > 0 ? `-₹${st.pfDeduction.toLocaleString('en-IN')}` : '₹0'}
+                      </td>
                       <td className="py-2 px-4 text-right font-mono font-black text-emerald-300 text-sm">
                         ₹{st.netSalary.toLocaleString('en-IN')}
                       </td>
@@ -1340,6 +1362,7 @@ export default function StaffAttendanceCalendar({
                   <td className="py-3 px-3 font-mono text-slate-100">₹{totalPayrollSummary.totalGross.toLocaleString('en-IN')}</td>
                   <td colSpan="6" className="py-3 px-3"></td>
                   <td className="py-3 px-3 text-right font-mono text-rose-300">-₹{totalPayrollSummary.totalDeduction.toLocaleString('en-IN')}</td>
+                  <td className="py-3 px-3 text-right font-mono text-amber-300">-₹{totalPayrollSummary.totalPf.toLocaleString('en-IN')}</td>
                   <td className="py-3 px-4 text-right font-mono font-black text-emerald-400 text-sm">
                     ₹{totalPayrollSummary.totalNet.toLocaleString('en-IN')}
                   </td>
