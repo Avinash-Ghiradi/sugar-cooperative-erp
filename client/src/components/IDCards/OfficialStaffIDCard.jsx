@@ -232,7 +232,14 @@ export default function OfficialStaffIDCard({
               )}
 
               {/* Top Corporate Header */}
-              <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 text-white px-2 py-1 flex flex-col items-center justify-center border-b-2 border-amber-500 shrink-0 text-center relative z-10 shadow-sm">
+              <div
+                className="text-white px-2 py-1.5 flex flex-col items-center justify-center border-b-2 border-amber-500 shrink-0 text-center relative z-10 shadow-sm"
+                style={{
+                  background: 'linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #064e3b 100%)',
+                  WebkitPrintColorAdjust: 'exact',
+                  printColorAdjust: 'exact'
+                }}
+              >
                 <div className="w-8 h-8 rounded-full bg-white p-0.5 shrink-0 flex items-center justify-center shadow-md mb-0.5">
                   <img
                     src={effectiveLogo}
@@ -247,14 +254,20 @@ export default function OfficialStaffIDCard({
                     BSSK
                   </span>
                 </div>
-                <div style={kannadaFontStyle} className="space-y-0.2">
-                  <h2 className="text-[9.2px] font-black tracking-tight leading-tight text-amber-300 drop-shadow-sm">
+                <div style={kannadaFontStyle} className="space-y-0.5">
+                  <h2
+                    className="text-[9.5px] font-black tracking-tight leading-tight"
+                    style={{ color: '#fde047', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
+                  >
                     ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ.
                   </h2>
-                  <p className="text-[6.5px] font-medium text-slate-200 leading-none">
+                  <p className="text-[6.5px] font-semibold leading-none" style={{ color: '#f1f5f9' }}>
                     ಮರಗೂರ - 586204, ತಾ: ಚಡಚಣ, ಜಿ: ವಿಜಯಪುರ
                   </p>
-                  <div className="inline-block bg-amber-500 text-slate-950 font-black text-[6px] px-1.5 py-0.2 rounded-full tracking-wider uppercase mt-0.5">
+                  <div
+                    className="inline-block font-black text-[6px] px-2 py-0.5 rounded-full tracking-wider uppercase mt-0.5"
+                    style={{ backgroundColor: '#f59e0b', color: '#020617' }}
+                  >
                     ಅಧಿಕೃತ ಸಿಬ್ಬಂದಿ ಗುರುತಿನ ಚೀಟಿ • STAFF ID
                   </div>
                 </div>
@@ -304,11 +317,14 @@ export default function OfficialStaffIDCard({
 
                 {/* Names */}
                 <div className="text-center mt-0.5 w-full px-1" style={kannadaFontStyle}>
-                  <div className="font-black text-[12px] text-slate-950 leading-tight truncate">
+                  <div
+                    className="font-black text-[12.5px] leading-tight truncate px-1.5 py-0.5 rounded-md inline-block max-w-full"
+                    style={{ color: '#020617', backgroundColor: 'rgba(236, 253, 245, 0.9)', borderBottom: '1.5px solid #059669' }}
+                  >
                     {empNameKannada}
                   </div>
                   {empNameEnglish && (
-                    <div className="text-[7.8px] font-bold text-slate-600 font-sans tracking-wide truncate uppercase mt-0.5">
+                    <div className="text-[7.8px] font-bold text-slate-700 font-sans tracking-wide truncate uppercase mt-0.5">
                       {empNameEnglish}
                     </div>
                   )}
@@ -384,14 +400,28 @@ export default function OfficialStaffIDCard({
               )}
 
               {/* Header */}
-              <div className="text-center border-b border-slate-200 pb-0.5 relative z-10 bg-white/70 rounded p-1 shrink-0" style={kannadaFontStyle}>
-                <h3 className="text-[9px] font-black text-slate-900 leading-tight">
+              <div
+                className="text-center border-b-2 border-amber-500 relative z-10 rounded-md px-1.5 py-1.5 shrink-0 shadow-sm"
+                style={{
+                  ...kannadaFontStyle,
+                  background: 'linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #064e3b 100%)',
+                  WebkitPrintColorAdjust: 'exact',
+                  printColorAdjust: 'exact'
+                }}
+              >
+                <h3
+                  className="text-[9.2px] font-black leading-tight"
+                  style={{ color: '#fde047', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
+                >
                   ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ.
                 </h3>
-                <p className="text-[6.5px] text-slate-500 font-medium">
+                <p className="text-[6.5px] font-semibold mt-0.5" style={{ color: '#f1f5f9' }}>
                   ಮರಗೂರ - 586204, ತಾ: ಚಡಚಣ, ಜಿ: ವಿಜಯಪುರ
                 </p>
-                <div className="text-[6.5px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.2 rounded border border-emerald-200 inline-block mt-0.5">
+                <div
+                  className="text-[6.2px] font-black px-2 py-0.5 rounded-full inline-block mt-0.5"
+                  style={{ backgroundColor: '#f59e0b', color: '#020617' }}
+                >
                   ಸಿಬ್ಬಂದಿ ಶಾಸನಬದ್ಧ ದಾಖಲೆ & ಹಾಜರಾತಿ
                 </div>
               </div>
@@ -500,7 +530,14 @@ export default function OfficialStaffIDCard({
             )}
 
             {/* Top Corporate Header */}
-            <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white px-2.5 py-1 flex items-center gap-2 border-b-2 border-amber-500 shrink-0 relative z-10">
+            <div
+              className="text-white px-2.5 py-1 flex items-center gap-2 border-b-2 border-amber-500 shrink-0 relative z-10"
+              style={{
+                background: 'linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #064e3b 100%)',
+                WebkitPrintColorAdjust: 'exact',
+                printColorAdjust: 'exact'
+              }}
+            >
               {/* Factory Logo */}
               <div className="w-9 h-9 rounded-full bg-white p-0.5 shrink-0 flex items-center justify-center shadow-md">
                 <img
@@ -519,13 +556,19 @@ export default function OfficialStaffIDCard({
 
               {/* Title & Organization Name */}
               <div className="flex-1 min-w-0" style={kannadaFontStyle}>
-                <h2 className="text-[9.5px] font-black tracking-tight leading-tight text-amber-300 drop-shadow-sm truncate">
+                <h2
+                  className="text-[9.5px] font-black tracking-tight leading-tight truncate"
+                  style={{ color: '#fde047', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
+                >
                   ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ., ಮರಗೂರ
                 </h2>
-                <p className="text-[6.5px] font-bold text-slate-200 tracking-wider truncate uppercase">
+                <p className="text-[6.5px] font-bold tracking-wider truncate uppercase" style={{ color: '#f1f5f9' }}>
                   Shree Bheemashankar Co-operative Sugar Factory Ltd., Margur
                 </p>
-                <div className="inline-block bg-amber-500 text-slate-950 font-black text-[6.2px] px-1.5 py-0.2 rounded-sm tracking-widest uppercase mt-0.5">
+                <div
+                  className="inline-block font-black text-[6.2px] px-1.5 py-0.2 rounded-sm tracking-widest uppercase mt-0.5"
+                  style={{ backgroundColor: '#f59e0b', color: '#020617' }}
+                >
                   ಅಧಿಕೃತ ಸಿಬ್ಬಂದಿ ಗುರುತಿನ ಚೀಟಿ • OFFICIAL STAFF IDENTITY CARD
                 </div>
               </div>
@@ -672,16 +715,30 @@ export default function OfficialStaffIDCard({
             )}
 
             {/* Back Header */}
-            <div className="border-b border-slate-200 pb-0.5 flex items-center justify-between relative z-10 bg-white/70 rounded px-1.5 py-0.5 shrink-0" style={kannadaFontStyle}>
+            <div
+              className="border-b-2 border-amber-500 flex items-center justify-between relative z-10 rounded px-2 py-1 shrink-0 shadow-sm"
+              style={{
+                ...kannadaFontStyle,
+                background: 'linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #064e3b 100%)',
+                WebkitPrintColorAdjust: 'exact',
+                printColorAdjust: 'exact'
+              }}
+            >
               <div>
-                <h3 className="text-[9px] font-black text-slate-900 leading-tight">
+                <h3
+                  className="text-[9px] font-black leading-tight"
+                  style={{ color: '#fde047', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}
+                >
                   ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ., ಮರಗೂರ - 586204
                 </h3>
-                <p className="text-[6.5px] text-slate-500 font-medium">
+                <p className="text-[6.5px] font-semibold" style={{ color: '#f1f5f9' }}>
                   ತಾ: ಚಡಚಣ, ಜಿ: ವಿಜಯಪುರ (ಕರ್ನಾಟಕ) • ದೂರವಾಣಿ: 08422-295000
                 </p>
               </div>
-              <div className="text-[7px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-300 shrink-0">
+              <div
+                className="text-[6.5px] font-black px-1.5 py-0.5 rounded shrink-0"
+                style={{ backgroundColor: '#f59e0b', color: '#020617' }}
+              >
                 ಸಿಬ್ಬಂದಿ ಶಾಸನಬದ್ಧ ದಾಖಲೆ
               </div>
             </div>
