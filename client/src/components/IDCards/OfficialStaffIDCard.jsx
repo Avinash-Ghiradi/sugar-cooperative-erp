@@ -39,7 +39,7 @@ export function getStaffIdCardSettings() {
   }
 }
 
-export function saveStaffIdCardSettings(settings) {
+export async function saveStaffIdCardSettings(settings) {
   try {
     localStorage.setItem(STORAGE_KEY_STAFF_ID_SETTINGS, JSON.stringify(settings));
     if (typeof window !== 'undefined') {
@@ -51,11 +51,15 @@ export function saveStaffIdCardSettings(settings) {
 
   // Sync to Supabase Cloud DB for global synchronization across all factory browsers/devices
   try {
-    CloudDbService.saveCollectionItem('staff_id_card_settings', 'active_settings', {
+    const ok = await CloudDbService.saveCollectionItem('staff_id_card_settings', 'active_settings', {
       ...settings,
       updated_at: new Date().toISOString()
-    }).catch(err => console.warn('Cloud save staff_id_card_settings failed:', err));
-  } catch (err) {}
+    });
+    return Boolean(ok);
+  } catch (err) {
+    console.warn('Cloud save staff_id_card_settings failed:', err);
+    return false;
+  }
 }
 
 export function resetStaffIdCardSettings() {

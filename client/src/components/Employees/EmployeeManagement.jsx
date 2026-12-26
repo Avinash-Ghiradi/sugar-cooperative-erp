@@ -131,14 +131,16 @@ export default function EmployeeManagement() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      showToast('ಚಿತ್ರವನ್ನು ಸಂಸ್ಕರಿಸಲಾಗುತ್ತಿದೆ...', 'info');
-      const dataUrl = await compressBackgroundImage(file, 1200, 800, 0.9);
-      setStaffCardSettings(prev => {
-        const updated = { ...prev, [field]: dataUrl };
-        saveStaffIdCardSettings(updated);
-        return updated;
-      });
-      showToast('ಹಿನ್ನೆಲೆ ಚಿತ್ರವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಲಾಗಿದೆ (Saved to Cloud DB)!', 'success');
+      showToast('ಚಿತ್ರವನ್ನು ಸಂಸ್ಕರಿಸಿ ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ...', 'info');
+      const dataUrl = await compressBackgroundImage(file, 900, 600, 0.78);
+      const updated = { ...staffCardSettings, [field]: dataUrl };
+      setStaffCardSettings(updated);
+      const cloudOk = await saveStaffIdCardSettings(updated);
+      if (cloudOk) {
+        showToast('ಹಿನ್ನೆಲೆ ಚಿತ್ರವನ್ನು ಕ್ಲೌಡ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ (All systems synced)!', 'success');
+      } else {
+        showToast('ಚಿತ್ರ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿದಿದೆ, ಆದರೆ ಕ್ಲೌಡ್ ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ — ದಯವಿಟ್ಟು "Save & Sync to Cloud DB" ಒತ್ತಿರಿ.', 'warning');
+      }
     } catch (err) {
       showToast('ಅಪ್ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: ' + err.message, 'error');
     }
@@ -150,12 +152,10 @@ export default function EmployeeManagement() {
     try {
       showToast('ಸಹಿಯ ಹಿನ್ನೆಲೆಯನ್ನು ಪಾರದರ್ಶಕಗೊಳಿಸಲಾಗುತ್ತಿದೆ...', 'info');
       const dataUrl = await makeSignatureTransparent(file);
-      setStaffCardSettings(prev => {
-        const updated = { ...prev, customMdSignature: dataUrl };
-        saveStaffIdCardSettings(updated);
-        return updated;
-      });
-      showToast('MD ಸಹಿಯನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಲಾಗಿದೆ (Saved to Cloud DB)!', 'success');
+      const updated = { ...staffCardSettings, customMdSignature: dataUrl };
+      setStaffCardSettings(updated);
+      const cloudOk = await saveStaffIdCardSettings(updated);
+      showToast(cloudOk ? 'MD ಸಹಿಯನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ!' : 'MD ಸಹಿ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿದಿದೆ (Cloud sync retry needed)', cloudOk ? 'success' : 'warning');
     } catch (err) {
       showToast('ಸಹಿ ಅಪ್ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: ' + err.message, 'error');
     }
@@ -166,21 +166,23 @@ export default function EmployeeManagement() {
     if (!file) return;
     try {
       const dataUrl = await compressLogoImage(file, 400, 400);
-      setStaffCardSettings(prev => {
-        const updated = { ...prev, customLogo: dataUrl };
-        saveStaffIdCardSettings(updated);
-        return updated;
-      });
-      showToast('ಕಾರ್ಖಾನೆಯ ಲೋಗೋ ಅಪ್ಲೋಡ್ ಮಾಡಲಾಗಿದೆ (Saved to Cloud DB)!', 'success');
+      const updated = { ...staffCardSettings, customLogo: dataUrl };
+      setStaffCardSettings(updated);
+      const cloudOk = await saveStaffIdCardSettings(updated);
+      showToast(cloudOk ? 'ಕಾರ್ಖಾನೆಯ ಲೋಗೋ ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ!' : 'ಲೋಗೋ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿದಿದೆ (Cloud sync retry needed)', cloudOk ? 'success' : 'warning');
     } catch (err) {
       showToast('ಲೋಗೋ ಅಪ್ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: ' + err.message, 'error');
     }
   };
 
-  const handleSaveAndCloseCustomizer = () => {
-    saveStaffIdCardSettings(staffCardSettings);
-    showToast('ಹಿನ್ನೆಲೆ ಮತ್ತು ವಿನ್ಯಾಸವನ್ನು ಕ್ಲೌಡ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ (Saved to Cloud DB for all browsers)!', 'success');
-    setShowCustomizerModal(false);
+  const handleSaveAndCloseCustomizer = async () => {
+    const cloudOk = await saveStaffIdCardSettings(staffCardSettings);
+    if (cloudOk) {
+      showToast('ಹಿನ್ನೆಲೆ ಮತ್ತು ವಿನ್ಯಾಸವನ್ನು ಕ್ಲೌಡ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಉಳಿಸಲಾಗಿದೆ (All systems synced)!', 'success');
+      setShowCustomizerModal(false);
+    } else {
+      showToast('ಕ್ಲೌಡ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ — ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', 'error');
+    }
   };
 
   const handleResetAllSettings = () => {
@@ -489,6 +491,7 @@ export default function EmployeeManagement() {
             <button
               onClick={() => {
                 if (employees.length > 0) {
+                  syncStaffIdCardSettingsFromCloud().then(s => { if (s) setStaffCardSettings(s); });
                   setSelectedEmpForCard(employees[0]);
                   setShowIdCardModal(true);
                 } else {
@@ -1347,7 +1350,10 @@ export default function EmployeeManagement() {
                 {/* Backgrounds & Design Customizer Button */}
                 <button
                   type="button"
-                  onClick={() => setShowCustomizerModal(true)}
+                  onClick={() => {
+                    syncStaffIdCardSettingsFromCloud().then(s => { if (s) setStaffCardSettings(s); });
+                    setShowCustomizerModal(true);
+                  }}
                   className="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow transition-all"
                   title="Upload Custom Front / Back Backgrounds, Logo, and MD Signature"
                 >
