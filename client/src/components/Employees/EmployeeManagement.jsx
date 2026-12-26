@@ -17,8 +17,9 @@ import {
 import {
   Briefcase, Plus, Search, Edit, Trash2, CheckCircle2, XCircle, X, Save, KeyRound, EyeOff, ShieldCheck,
   Printer, QrCode, User, Phone, Heart, Award, Shield, FileSpreadsheet,
-  Camera, Upload, Eye, SlidersHorizontal, RefreshCw, Check, Sparkles, AlertTriangle, Palette, Sliders, Layers, RotateCcw, Image as ImageIcon
+  Camera, Upload, Eye, SlidersHorizontal, RefreshCw, Check, Sparkles, AlertTriangle, Palette, Sliders, Layers, RotateCcw, Image as ImageIcon, Calendar
 } from 'lucide-react';
+import StaffAttendanceCalendar from './StaffAttendanceCalendar';
 
 export default function EmployeeManagement() {
   const { showToast } = useAuth();
@@ -26,6 +27,8 @@ export default function EmployeeManagement() {
   const [loading, setLoading] = useState(true);
 
   // Filter & Search States
+  const [activeTab, setActiveTab] = useState('directory'); // 'directory' | 'attendance'
+  const [calendarInitialEmp, setCalendarInitialEmp] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -549,8 +552,44 @@ export default function EmployeeManagement() {
             </div>
           </div>
         </div>
+        {/* Section Tabs: Staff Directory vs Attendance Calendar */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+          <button
+            type="button"
+            onClick={() => setActiveTab('directory')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'directory'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
+                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            <User className="w-4 h-4" />
+            <span>ಸಿಬ್ಬಂದಿ ಪಟ್ಟಿ (Staff Directory)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('attendance')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'attendance'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
+                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>ಹಾಜರಾತಿ ಕ್ಯಾಲೆಂಡರ್ (Attendance / Leave / EL / Absent)</span>
+          </button>
+        </div>
       </div>
 
+      {activeTab === 'attendance' ? (
+        <StaffAttendanceCalendar
+          employees={employees}
+          initialEmployee={calendarInitialEmp}
+          showToast={showToast}
+        />
+      ) : (
+        <>
       {/* 2. Search & Filters Bar */}
       <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative flex-1">
@@ -722,6 +761,18 @@ export default function EmployeeManagement() {
                     {/* Action Buttons */}
                     <td className="py-2.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
+                        {/* Attendance Calendar Button */}
+                        <button
+                          onClick={() => {
+                            setCalendarInitialEmp(emp);
+                            setActiveTab('attendance');
+                          }}
+                          className="p-1.5 bg-cyan-950/70 hover:bg-cyan-900 text-cyan-300 border border-cyan-700 rounded-lg transition-colors cursor-pointer"
+                          title="ಹಾಜರಾತಿ ಕ್ಯಾಲೆಂಡರ್ (Attendance / Leave / EL / Absent)"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                        </button>
+
                         {/* ID Card View Button */}
                         <button
                           onClick={() => handleOpenIdCard(emp)}
@@ -767,6 +818,8 @@ export default function EmployeeManagement() {
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* 4. Complete Add / Edit Employee Modal with Photo Upload & Webcam */}
       {showAddEditModal && (
