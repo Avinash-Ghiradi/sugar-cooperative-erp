@@ -544,7 +544,7 @@ export default function StaffAttendanceCalendar({
     return cells;
   }, [year, month, daysInMonth, holidayDateMap]);
 
-  // Compute monthly counts + salary calculation for any employee
+  // Compute monthly counts + day-by-day continuous salary calculation for any employee
   const getEmployeeMonthlyStats = useCallback((emp) => {
     const empKey = getEmpKey(emp);
     const daysMap = attendanceStore[monthKey]?.[empKey] || {};
@@ -555,23 +555,25 @@ export default function StaffAttendanceCalendar({
       const explicit = daysMap[dateStr]?.status;
       if (explicit && counts[explicit] !== undefined) {
         counts[explicit] += 1;
-      } else if (holidayDateMap[dateStr]) {
+      } else if (holidayDateMap[dateStr] && dateStr <= todayStr) {
+        // Auto-detected Govt Holidays / Sundays count day-by-day up to today
         counts.H += 1;
       }
     }
 
     const monthlySalary = getEmployeeMonthlySalary(emp);
     const perDaySalary = daysInMonth > 0 ? (monthlySalary / daysInMonth) : 0;
+    const paidDays = Math.min(daysInMonth, counts.P + counts.L + counts.EL + counts.H);
+    const earnedGross = Math.min(monthlySalary, Math.round(paidDays * perDaySalary));
     const deduction = Math.round(counts.A * perDaySalary);
-    const payableDays = Math.max(0, daysInMonth - counts.A);
-    const earnedGross = Math.max(0, Math.round(monthlySalary - deduction));
-    const pfDeduction = Math.round(earnedGross * 0.12); // 12% PF deduction
+    const pfDeduction = Math.round(earnedGross * 0.12); // 12% PF deduction on earned salary
     const netSalary = Math.max(0, earnedGross - pfDeduction);
 
     return {
       ...counts,
       daysInMonth,
-      payableDays,
+      paidDays,
+      payableDays: paidDays,
       monthlySalary,
       perDaySalary,
       deduction,
@@ -579,7 +581,7 @@ export default function StaffAttendanceCalendar({
       pfDeduction,
       netSalary
     };
-  }, [attendanceStore, daysInMonth, getEmployeeMonthlySalary, holidayDateMap, monthKey, year]);
+  }, [attendanceStore, daysInMonth, getEmployeeMonthlySalary, holidayDateMap, monthKey, todayStr, year]);
 
   const selectedStats = selectedEmployee
     ? getEmployeeMonthlyStats(selectedEmployee)
@@ -589,17 +591,17 @@ export default function StaffAttendanceCalendar({
   // Total payroll across all employees
   const totalPayrollSummary = useMemo(() => {
     let totalGross = 0;
-    let totalDeduction = 0;
+    let totalEarned = 0;
     let totalPf = 0;
     let totalNet = 0;
     for (const emp of employees) {
       const st = getEmployeeMonthlyStats(emp);
       totalGross += st.monthlySalary;
-      totalDeduction += st.deduction;
+      totalEarned += st.earnedGross;
       totalPf += st.pfDeduction;
       totalNet += st.netSalary;
     }
-    return { totalGross, totalDeduction, totalPf, totalNet };
+    return { totalGross, totalEarned, totalPf, totalNet };
   }, [employees, getEmployeeMonthlyStats]);
 
   // Save monthly salary calculation archive to localStorage + Cloud DB
@@ -664,8 +666,8 @@ export default function StaffAttendanceCalendar({
         'EL': st.EL,
         'Govt Holidays (H)': st.H,
         'Absent (A)': st.A,
-        'Payable Days': st.payableDays,
-        'Absent Deduction (₹)': st.deduction,
+        'Payable Days (P+L+EL+H)': st.payableDays,
+        'Earned Gross Salary (₹)': st.earnedGross,
         'PF 12% Deduction (₹)': st.pfDeduction,
         'Net Payable Salary (₹)': st.netSalary
       };
@@ -1167,12 +1169,12 @@ export default function StaffAttendanceCalendar({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
-                    <div className="text-[10px] text-slate-400">ಮಾಸಿಕ ವೇತನ</div>
-                    <div className="text-xs font-black text-slate-100 font-mono">₹{selectedStats.monthlySalary.toLocaleString('en-IN')}</div>
+                    <div className="text-[10px] text-slate-400">ವೇತನ ದಿನಗಳು</div>
+                    <div className="text-xs font-black text-slate-100 font-mono">{selectedStats.paidDays || 0} / {selectedStats.daysInMonth || daysInMonth}</div>
                   </div>
                   <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
-                    <div className="text-[10px] text-rose-300">ಗೈರು ಕಡಿತ ({selectedStats.A}d)</div>
-                    <div className="text-xs font-black text-rose-400 font-mono">-₹{(selectedStats.deduction || 0).toLocaleString('en-IN')}</div>
+                    <div className="text-[10px] text-cyan-300">ಗಳಿಸಿದ ವೇತನ</div>
+                    <div className="text-xs font-black text-cyan-300 font-mono">₹{(selectedStats.earnedGross || 0).toLocaleString('en-IN')}</div>
                   </div>
                   <div className="bg-slate-900 border border-slate-800 rounded-xl p-2">
                     <div className="text-[10px] text-amber-300">PF (12%)</div>
@@ -1283,7 +1285,7 @@ export default function StaffAttendanceCalendar({
                 <span>ಮಾಸಿಕ ವೇತನ ಲೆಕ್ಕಾಚಾರ (Salary Calculation) — {KANNADA_MONTHS[month]} {year}</span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                ತಿಂಗಳ ದಿನಗಳು: <strong className="text-slate-200">{daysInMonth}</strong> • ಸರ್ಕಾರಿ ರಜೆಗಳು: <strong className="text-violet-300">{detectedMonthHolidays.length}</strong> • ಸೂತ್ರ: ನಿವ್ವಳ ವೇತನ = (ಮಾಸಿಕ ವೇತನ − ಗೈರು ಕಡಿತ) − 12% PF
+                ದಿನದಿಂದ ದಿನಕ್ಕೆ ನಿರಂತರ ವೇತನ ಲೆಕ್ಕಾಚಾರ (Day-by-Day): ವೇತನ ದಿನಗಳು = (P + L + EL + H) • ಗಳಿಸಿದ ವೇತನ = (ವೇತನ ದಿನಗಳು × ದಿನದ ವೇತನ) − 12% PF
               </p>
             </div>
 
@@ -1308,8 +1310,8 @@ export default function StaffAttendanceCalendar({
                   <th className="py-2.5 px-2 text-center text-cyan-400">EL</th>
                   <th className="py-2.5 px-2 text-center text-violet-400">H</th>
                   <th className="py-2.5 px-2 text-center text-rose-400">A (ಗೈರು)</th>
-                  <th className="py-2.5 px-3 text-center">ವೇತನ ದಿನಗಳು</th>
-                  <th className="py-2.5 px-3 text-right text-rose-300">ಗೈರು ಕಡಿತ (₹)</th>
+                  <th className="py-2.5 px-3 text-center">ವೇತನ ದಿನಗಳು (P+L+EL+H)</th>
+                  <th className="py-2.5 px-3 text-right text-cyan-300">ಗಳಿಸಿದ ವೇತನ (₹)</th>
                   <th className="py-2.5 px-3 text-right text-amber-300">PF 12% (₹)</th>
                   <th className="py-2.5 px-4 text-right text-emerald-300">ನಿವ್ವಳ ವೇತನ (₹)</th>
                 </tr>
@@ -1343,8 +1345,8 @@ export default function StaffAttendanceCalendar({
                       <td className="py-2 px-3 text-center font-mono font-bold text-slate-200">
                         {st.payableDays} / {st.daysInMonth}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono text-rose-300">
-                        {st.deduction > 0 ? `-₹${st.deduction.toLocaleString('en-IN')}` : '₹0'}
+                      <td className="py-2 px-3 text-right font-mono text-cyan-300 font-bold">
+                        ₹{st.earnedGross.toLocaleString('en-IN')}
                       </td>
                       <td className="py-2 px-3 text-right font-mono text-amber-300">
                         {st.pfDeduction > 0 ? `-₹${st.pfDeduction.toLocaleString('en-IN')}` : '₹0'}
@@ -1361,7 +1363,7 @@ export default function StaffAttendanceCalendar({
                   <td className="py-3 px-4 text-slate-200">ಒಟ್ಟು ವೇತನ (GRAND TOTAL — {employees.length} ಸಿಬ್ಬಂದಿ)</td>
                   <td className="py-3 px-3 font-mono text-slate-100">₹{totalPayrollSummary.totalGross.toLocaleString('en-IN')}</td>
                   <td colSpan="6" className="py-3 px-3"></td>
-                  <td className="py-3 px-3 text-right font-mono text-rose-300">-₹{totalPayrollSummary.totalDeduction.toLocaleString('en-IN')}</td>
+                  <td className="py-3 px-3 text-right font-mono text-cyan-300">₹{totalPayrollSummary.totalEarned.toLocaleString('en-IN')}</td>
                   <td className="py-3 px-3 text-right font-mono text-amber-300">-₹{totalPayrollSummary.totalPf.toLocaleString('en-IN')}</td>
                   <td className="py-3 px-4 text-right font-mono font-black text-emerald-400 text-sm">
                     ₹{totalPayrollSummary.totalNet.toLocaleString('en-IN')}
