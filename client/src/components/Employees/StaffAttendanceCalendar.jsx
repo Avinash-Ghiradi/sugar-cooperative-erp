@@ -862,7 +862,10 @@ export default function StaffAttendanceCalendar({
                   <span className="text-sm font-black text-emerald-400 font-mono">{selectedStats.P}</span>
                 </div>
                 <div className="bg-amber-950/30 border border-amber-800/60 px-2 py-1.5 rounded-xl flex items-center justify-between">
-                  <span className="text-[10px] text-amber-300 font-bold">L</span>
+                  <div>
+                    <span className="text-[10px] text-amber-300 font-bold block leading-none">L (Paid)</span>
+                    <span className="text-[9px] text-emerald-300 font-mono leading-none">{selectedStats.paidLeaves || 0}/2</span>
+                  </div>
                   <span className="text-sm font-black text-amber-400 font-mono">{selectedStats.L}</span>
                 </div>
                 <div className="bg-cyan-950/30 border border-cyan-800/60 px-2 py-1.5 rounded-xl flex items-center justify-between">
@@ -893,46 +896,65 @@ export default function StaffAttendanceCalendar({
                 ))}
               </div>
 
-              {/* Compact Calendar Grid (h-12 comfortable cells with Auto Karnataka Holidays) */}
+              {/* Compact Calendar Grid (h-12 comfortable cells with Auto Karnataka Holidays & Paid Leave Badge) */}
               <div className="grid grid-cols-7 gap-1.5">
-                {calendarCells.map((cell, idx) => {
-                  if (!cell) {
-                    return <div key={`empty-${idx}`} className="h-12 rounded-lg bg-slate-900/20 border border-slate-800/25" />;
-                  }
-                  const explicitEntry = selectedDaysMap[cell.dateStr];
-                  const effectiveCode = explicitEntry?.status || (cell.autoHoliday ? 'H' : null);
-                  const meta = effectiveCode ? STATUS_META[effectiveCode] : null;
-                  const isToday = cell.dateStr === todayStr;
+                {(() => {
+                  let leaveSeq = 0;
+                  return calendarCells.map((cell, idx) => {
+                    if (!cell) {
+                      return <div key={`empty-${idx}`} className="h-12 rounded-lg bg-slate-900/20 border border-slate-800/25" />;
+                    }
+                    const explicitEntry = selectedDaysMap[cell.dateStr];
+                    const effectiveCode = explicitEntry?.status || (cell.autoHoliday ? 'H' : null);
+                    const meta = effectiveCode ? STATUS_META[effectiveCode] : null;
+                    const isToday = cell.dateStr === todayStr;
 
-                  return (
-                    <button
-                      key={cell.dateStr}
-                      type="button"
-                      onClick={() => selectedEmployee && handleMarkDate(getEmpKey(selectedEmployee), cell.dateStr)}
-                      className={`h-12 rounded-lg border px-1.5 py-1 flex flex-col justify-between text-left transition-all cursor-pointer ${
-                        meta
-                          ? meta.cellClass
-                          : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-emerald-600/60'
-                      } ${isToday ? 'ring-2 ring-emerald-400/80' : ''}`}
-                      title={`${cell.dateStr}${cell.autoHoliday ? ` • ${cell.autoHoliday.name}` : ''}${meta ? ` [${meta.labelKn}]` : ''}`}
-                    >
-                      <div className="flex items-center justify-between w-full leading-none">
-                        <span className={`text-[11px] font-mono font-bold ${cell.isSunday ? 'text-rose-300' : ''}`}>
-                          {cell.day}
-                        </span>
-                        {isToday && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Today" />}
-                      </div>
+                    let isPaidLeave = false;
+                    let isUnpaidLeave = false;
+                    if (effectiveCode === 'L') {
+                      leaveSeq += 1;
+                      if (leaveSeq <= 2) isPaidLeave = true;
+                      else isUnpaidLeave = true;
+                    }
 
-                      <div className="w-full text-center leading-none">
-                        {meta ? (
-                          <span className="text-[11px] font-black tracking-wide">{meta.code}</span>
-                        ) : (
-                          <span className="text-[9px] text-slate-600">·</span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
+                    return (
+                      <button
+                        key={cell.dateStr}
+                        type="button"
+                        onClick={() => selectedEmployee && handleMarkDate(getEmpKey(selectedEmployee), cell.dateStr)}
+                        className={`h-12 rounded-lg border px-1.5 py-1 flex flex-col justify-between text-left transition-all cursor-pointer ${
+                          isUnpaidLeave
+                            ? 'bg-rose-950/60 border-amber-500/70 text-rose-200 hover:bg-rose-900/70'
+                            : meta
+                            ? meta.cellClass
+                            : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-emerald-600/60'
+                        } ${isToday ? 'ring-2 ring-emerald-400/80' : ''}`}
+                        title={`${cell.dateStr}${cell.autoHoliday ? ` • ${cell.autoHoliday.name}` : ''}${
+                          isPaidLeave ? ' [Paid Leave Applied ✓]' : isUnpaidLeave ? ' [Unpaid Leave — >2]' : meta ? ` [${meta.labelKn}]` : ''
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full leading-none">
+                          <span className={`text-[11px] font-mono font-bold ${cell.isSunday ? 'text-rose-300' : ''}`}>
+                            {cell.day}
+                          </span>
+                          {isToday && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Today" />}
+                        </div>
+
+                        <div className="w-full text-center leading-none">
+                          {effectiveCode === 'L' ? (
+                            <span className="text-[10px] font-black tracking-tight">
+                              L·{isPaidLeave ? <span className="text-emerald-300">Paid</span> : <span className="text-rose-300">Unp</span>}
+                            </span>
+                          ) : meta ? (
+                            <span className="text-[11px] font-black tracking-wide">{meta.code}</span>
+                          ) : (
+                            <span className="text-[9px] text-slate-600">·</span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  });
+                })()}
               </div>
             </div>
 
@@ -1344,6 +1366,9 @@ export default function StaffAttendanceCalendar({
                       <td className="py-2 px-2 text-center font-mono font-bold text-emerald-400">{st.P}</td>
                       <td className="py-2 px-2 text-center font-mono font-bold text-amber-400">
                         {st.L}
+                        {st.paidLeaves > 0 && (
+                          <span className="block text-[9px] text-emerald-400 font-semibold">{st.paidLeaves} Paid</span>
+                        )}
                         {st.unpaidLeaves > 0 && (
                           <span className="block text-[9px] text-rose-400 font-normal">({st.unpaidLeaves} unpaid)</span>
                         )}
