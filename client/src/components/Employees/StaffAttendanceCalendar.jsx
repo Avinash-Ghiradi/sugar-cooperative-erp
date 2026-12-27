@@ -563,14 +563,18 @@ export default function StaffAttendanceCalendar({
 
     const monthlySalary = getEmployeeMonthlySalary(emp);
     const perDaySalary = daysInMonth > 0 ? (monthlySalary / daysInMonth) : 0;
-    const paidDays = Math.min(daysInMonth, counts.P + counts.L + counts.EL + counts.H);
+    const paidLeaves = Math.min(counts.L, 2); // Max 2 paid leaves allotted per month
+    const unpaidLeaves = Math.max(0, counts.L - 2);
+    const paidDays = Math.min(daysInMonth, counts.P + paidLeaves + counts.EL + counts.H);
     const earnedGross = Math.min(monthlySalary, Math.round(paidDays * perDaySalary));
-    const deduction = Math.round(counts.A * perDaySalary);
+    const deduction = Math.round((counts.A + unpaidLeaves) * perDaySalary);
     const pfDeduction = Math.round(earnedGross * 0.12); // 12% PF deduction on earned salary
     const netSalary = Math.max(0, earnedGross - pfDeduction);
 
     return {
       ...counts,
+      paidLeaves,
+      unpaidLeaves,
       daysInMonth,
       paidDays,
       payableDays: paidDays,
@@ -1285,7 +1289,7 @@ export default function StaffAttendanceCalendar({
                 <span>ಮಾಸಿಕ ವೇತನ ಲೆಕ್ಕಾಚಾರ (Salary Calculation) — {KANNADA_MONTHS[month]} {year}</span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                ದಿನದಿಂದ ದಿನಕ್ಕೆ ನಿರಂತರ ವೇತನ ಲೆಕ್ಕಾಚಾರ (Day-by-Day): ವೇತನ ದಿನಗಳು = (P + L + EL + H) • ಗಳಿಸಿದ ವೇತನ = (ವೇತನ ದಿನಗಳು × ದಿನದ ವೇತನ) − 12% PF
+                ದಿನದಿಂದ ದಿನಕ್ಕೆ ನಿರಂತರ ವೇತನ (Day-by-Day): ತಿಂಗಳಿಗೆ <strong className="text-amber-300">2 ವೇತನ ಸಹಿತ ರಜೆ (2 Paid Leaves)</strong> ಮಾತ್ರ • ವೇತನ ದಿನಗಳು = (P + ಗರಿಷ್ಠ 2 L + EL + H) − 12% PF
               </p>
             </div>
 
@@ -1306,7 +1310,7 @@ export default function StaffAttendanceCalendar({
                   <th className="py-2.5 px-4">Emp ID & ಹೆಸರು</th>
                   <th className="py-2.5 px-3">ಮಾಸಿಕ ವೇತನ (₹)</th>
                   <th className="py-2.5 px-2 text-center text-emerald-400">P</th>
-                  <th className="py-2.5 px-2 text-center text-amber-400">L</th>
+                  <th className="py-2.5 px-2 text-center text-amber-400">L (2 Paid)</th>
                   <th className="py-2.5 px-2 text-center text-cyan-400">EL</th>
                   <th className="py-2.5 px-2 text-center text-violet-400">H</th>
                   <th className="py-2.5 px-2 text-center text-rose-400">A (ಗೈರು)</th>
@@ -1338,7 +1342,12 @@ export default function StaffAttendanceCalendar({
                         />
                       </td>
                       <td className="py-2 px-2 text-center font-mono font-bold text-emerald-400">{st.P}</td>
-                      <td className="py-2 px-2 text-center font-mono font-bold text-amber-400">{st.L}</td>
+                      <td className="py-2 px-2 text-center font-mono font-bold text-amber-400">
+                        {st.L}
+                        {st.unpaidLeaves > 0 && (
+                          <span className="block text-[9px] text-rose-400 font-normal">({st.unpaidLeaves} unpaid)</span>
+                        )}
+                      </td>
                       <td className="py-2 px-2 text-center font-mono font-bold text-cyan-400">{st.EL}</td>
                       <td className="py-2 px-2 text-center font-mono font-bold text-violet-400">{st.H}</td>
                       <td className="py-2 px-2 text-center font-mono font-bold text-rose-400">{st.A}</td>
