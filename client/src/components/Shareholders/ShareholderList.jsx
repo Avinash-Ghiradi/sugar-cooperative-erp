@@ -1379,10 +1379,17 @@ export default function ShareholderList({ initialShowMerge = false }) {
                           </span>
                         )}
                         {isInactive ? (
-                          <span className="px-1.5 py-0.5 rounded-md bg-rose-950/90 text-rose-300 border border-rose-700/60 text-[9px] font-sans font-bold flex items-center gap-1 shrink-0" title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು #${sh.merged_into_share_no || ''} ಗೆ ವಿಲೀನಗೊಂಡು ಕಾಯಂ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ`}>
-                            <XCircle className="w-2.5 h-2.5 text-rose-400" />
-                            <span>{t('sh_inactive_badge')}</span>
-                          </span>
+                          <div className="flex flex-col items-start gap-0.5 shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-md bg-rose-950/90 text-rose-300 border border-rose-700/60 text-[9px] font-sans font-bold flex items-center gap-1" title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು #${sh.merged_into_share_no || sh.merged_into || ''} ಗೆ ವಿಲೀನಗೊಂಡು ಕಾಯಂ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ`}>
+                              <XCircle className="w-2.5 h-2.5 text-rose-400" />
+                              <span>{t('sh_inactive_badge')}</span>
+                            </span>
+                            {(sh.merged_into_share_no || sh.merged_into) && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-700/60 text-[9px] font-mono font-bold">
+                                ➔ #{sh.merged_into_share_no || sh.merged_into}
+                              </span>
+                            )}
+                          </div>
                         ) : (sh.is_merged || (sh.all_share_numbers && sh.all_share_numbers.length > 1) || String(sh.share_no).includes(',')) ? (
                           <span className="px-1.5 py-0.5 rounded-md bg-amber-950/80 text-amber-300 border border-amber-700/60 text-[9px] font-sans font-bold flex items-center gap-1 shrink-0" title="ಬಹು-ಶೇರುಗಳು ಮತ್ತು ಮೊತ್ತಗಳು ವಿಲೀನಗೊಂಡಿವೆ">
                             <GitMerge className="w-2.5 h-2.5 text-amber-400" />

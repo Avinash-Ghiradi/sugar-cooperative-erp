@@ -10,7 +10,7 @@ import {
   User, Edit, Coins, CreditCard, CalendarCheck, PackageCheck, FileSpreadsheet,
   X, Printer, Contact, CheckCircle2, ShieldCheck, MapPin, Phone, Building2,
   BookOpen, FileText, Fingerprint, Users2, History, ArrowRightLeft, Stamp,
-  Clock, ArrowRight, Award, GitMerge, SlidersHorizontal
+  Clock, ArrowRight, Award, GitMerge, SlidersHorizontal, AlertCircle
 } from 'lucide-react';
 
 export default function ShareholderProfile({ shareholderId, onClose, initialTab = 'ledger', onEditRecord }) {
