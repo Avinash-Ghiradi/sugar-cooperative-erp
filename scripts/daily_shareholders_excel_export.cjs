@@ -251,9 +251,20 @@ async function main() {
   console.log(`Exporting Shareholders modules for ${today} -> ${targetDir}`);
 
   // 0. All Shareholders Master List
-  const allShareholders = await fetchAllShareholders();
+  const allShareholdersRaw = await fetchAllShareholders();
+  const allShareholders = allShareholdersRaw.map(s => {
+    const stLower = String(s.status || '').toLowerCase();
+    const isDeactivated = Boolean(s.is_merged_secondary || s.merged_into || s.is_disabled || stLower === 'inactive' || stLower === 'merged' || stLower.includes('ನಿಷ್ಕ್ರಿಯ'));
+    const target = s.merged_into_share_no || s.merged_into || '';
+    return {
+      ...s,
+      account_status: isDeactivated
+        ? `Account Deactivated${target ? ` (Merged into #${target})` : ''}`
+        : (s.is_merged ? 'Active (Merged)' : (s.status || 'Active'))
+    };
+  });
   const masterFile = `0_All_Shareholders_Master_${today}.xlsx`;
-  const masterCols = ['share_no', 'book_no', 'sl_no', 'shareholder_name', 'place', 'taluk', 'circle', 'schedule_cast', 'number_of_shares', 'share_amount', 'admission_fee', 'total_amount', 'receipt_no', 'date', 'tharava_no', 'tharava_date', 'status', 'mobile', 'aadhaar_no', 'ownership'];
+  const masterCols = ['share_no', 'account_status', 'book_no', 'sl_no', 'shareholder_name', 'place', 'taluk', 'circle', 'schedule_cast', 'number_of_shares', 'share_amount', 'admission_fee', 'total_amount', 'receipt_no', 'date', 'tharava_no', 'tharava_date', 'status', 'merged_into_share_no', 'mobile', 'aadhaar_no', 'ownership'];
   writeExcelFile(allShareholders, path.join(targetDir, masterFile), 'All Shareholders', masterCols);
   console.log(`  [OK] ${masterFile} (${allShareholders.length} records)`);
 

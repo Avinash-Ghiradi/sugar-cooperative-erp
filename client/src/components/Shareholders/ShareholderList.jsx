@@ -558,7 +558,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
   // Full 38 Columns CSV Export matching the statutory cooperative format
   const exportFullLedgerCsv = () => {
     const headers = [
-      'Book. No', 'Sl. No', 'Share No', 'Share Holder Name', 'Gender', 'Aadhaar Card No',
+      'Book. No', 'Sl. No', 'Share No', 'Account Status', 'Share Holder Name', 'Gender', 'Aadhaar Card No',
       'Reg. Date', 'Receipt No', 'Receipt Amount', 'Date', 'Reciept', 'Amount', 'Total Amount',
       'No. of Shares', 'Schedule Cast', 'Address', 'Nagara', 'Road', 'Place', 'Taluk', 'District',
       'Pin Code', 'Circle', 'Member Type', 'Ownership', 'Tharava Date', 'Tharava No',
@@ -566,20 +566,27 @@ export default function ShareholderList({ initialShowMerge = false }) {
       'Thumb Updated', 'Nominee Name', 'Nominee Aadhaar No', 'Nominee Mobile No', 'Nominee Address'
     ];
 
-    const rows = shareholders.map(s => [
+    const rows = shareholders.map(s => {
+      const inactive = isShareholderInactive(s);
+      const mergedTarget = s.merged_into_share_no || s.merged_into || '';
+      const accStatus = inactive
+        ? `Account Deactivated${mergedTarget ? ` (Merged into #${mergedTarget})` : ''}`
+        : (s.is_merged ? 'Active (Merged)' : 'Active');
+      return [
       `"${s.book_no || 'B.No: 1'}"`,
       s.sl_no || s.id,
       s.share_no || s.share_number || '',
+      `"${accStatus}"`,
       `"${s.shareholder_name || s.name || ''}"`,
       s.gender || 'M',
       `"${s.aadhaar_card_no || s.aadhaar_ref || ''}"`,
       `"${s.reg_date || s.registration_date || ''}"`,
       s.receipt_no || '',
-      isShareholderInactive(s) ? 0 : (s.receipt_amount || 2000),
+      inactive ? 0 : (s.receipt_amount || 2000),
       `"${hasSecondInstallment(s) ? (s.date || '') : ''}"`,
       hasSecondInstallment(s) ? (s.reciept || '') : '',
       hasSecondInstallment(s) ? (s.amount || 0) : '',
-      isShareholderInactive(s) ? 0 : (s.total_amount || s.share_value || 2000),
+      inactive ? 0 : (s.total_amount || s.share_value || 2000),
       getShareholderSharesCount(s),
       `"${s.schedule_cast || 'ಅ - ವರ್ಗ'}"`,
       `"${s.address || ''}"`,
@@ -605,7 +612,8 @@ export default function ShareholderList({ initialShowMerge = false }) {
       `"${s.nominee_aadhaar_no || ''}"`,
       `"${s.nominee_mobile_no || ''}"`,
       `"${s.nominee_address || ''}"`
-    ]);
+    ];
+    });
 
     const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
     const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -620,10 +628,10 @@ export default function ShareholderList({ initialShowMerge = false }) {
     showToast('Exported 38-column statutory ledger to CSV (UTF-8 BOM - ಕನ್ನಡ ಬೆಂಬಲಿತವಾಗಿದೆ)');
   };
 
-  // Full 38 Columns Excel (.xls) Export with embedded UTF-8 Kannada font
+  // Full Columns Excel (.xls) Export with embedded UTF-8 Kannada font & Red Row Highlight for Deactivated Accounts
   const exportFullLedgerExcel = () => {
     const headers = [
-      'Book. No', 'Sl. No', 'Share No', 'Share Holder Name', 'Gender', 'Aadhaar Card No',
+      'Book. No', 'Sl. No', 'Share No', 'Account Status', 'Share Holder Name', 'Gender', 'Aadhaar Card No',
       'Reg. Date', 'Receipt No', 'Receipt Amount', 'Date', 'Reciept', 'Amount', 'Total Amount',
       'No. of Shares', 'Schedule Cast', 'Address', 'Nagara', 'Road', 'Place', 'Taluk', 'District',
       'Pin Code', 'Circle', 'Member Type', 'Ownership', 'Tharava Date', 'Tharava No',
@@ -640,45 +648,54 @@ export default function ShareholderList({ initialShowMerge = false }) {
     tableHtml += '</tr></thead><tbody>';
 
     shareholders.forEach(s => {
-      tableHtml += '<tr>';
-      tableHtml += `<td>${s.book_no || 'B.No: 1'}</td>`;
-      tableHtml += `<td>${s.sl_no || s.id}</td>`;
-      tableHtml += `<td>${s.share_no || s.share_number || ''}</td>`;
-      tableHtml += `<td>${s.shareholder_name || s.name || ''}</td>`;
-      tableHtml += `<td>${s.gender || 'M'}</td>`;
-      tableHtml += `<td>${s.aadhaar_card_no || s.aadhaar_ref || ''}</td>`;
-      tableHtml += `<td>${s.reg_date || s.registration_date || ''}</td>`;
-      tableHtml += `<td>${s.receipt_no || ''}</td>`;
-      tableHtml += `<td>${isShareholderInactive(s) ? 0 : (s.receipt_amount || 2000)}</td>`;
-      tableHtml += `<td>${hasSecondInstallment(s) ? (s.date || '') : ''}</td>`;
-      tableHtml += `<td>${hasSecondInstallment(s) ? (s.reciept || '') : ''}</td>`;
-      tableHtml += `<td>${hasSecondInstallment(s) ? (s.amount || 0) : ''}</td>`;
-      tableHtml += `<td>${isShareholderInactive(s) ? 0 : (s.total_amount || s.share_value || 2000)}</td>`;
-      tableHtml += `<td>${getShareholderSharesCount(s)}</td>`;
-      tableHtml += `<td>${s.schedule_cast || 'ಅ - ವರ್ಗ'}</td>`;
-      tableHtml += `<td>${s.address || ''}</td>`;
-      tableHtml += `<td>${s.nagara || ''}</td>`;
-      tableHtml += `<td>${s.road || ''}</td>`;
-      tableHtml += `<td>${s.place || s.village_name || ''}</td>`;
-      tableHtml += `<td>${s.taluk || ''}</td>`;
-      tableHtml += `<td>${s.district || ''}</td>`;
-      tableHtml += `<td>${s.pin_code || ''}</td>`;
-      tableHtml += `<td>${s.circle || s.circle_name || ''}</td>`;
-      tableHtml += `<td>${getMemberTypeByCategory(s.schedule_cast, s.member_type)}</td>`;
-      tableHtml += `<td>${getShareholderOwnership(s)}</td>`;
-      tableHtml += `<td>${s.tharava_date || ''}</td>`;
-      tableHtml += `<td>${s.tharava_no || ''}</td>`;
-      tableHtml += `<td>${s.mobile_no || s.mobile || ''}</td>`;
-      tableHtml += `<td>${s.photo_url || ''}</td>`;
-      tableHtml += `<td>${s.signature_url || ''}</td>`;
-      tableHtml += `<td>${s.thumb_url || ''}</td>`;
-      tableHtml += `<td>${s.photo_updated || 'No'}</td>`;
-      tableHtml += `<td>${s.signature_updated || 'No'}</td>`;
-      tableHtml += `<td>${s.thumb_updated || 'Yes'}</td>`;
-      tableHtml += `<td>${s.nominee_name || ''}</td>`;
-      tableHtml += `<td>${s.nominee_aadhaar_no || ''}</td>`;
-      tableHtml += `<td>${s.nominee_mobile_no || ''}</td>`;
-      tableHtml += `<td>${s.nominee_address || ''}</td>`;
+      const inactive = isShareholderInactive(s);
+      const mergedTarget = s.merged_into_share_no || s.merged_into || '';
+      const accStatus = inactive
+        ? `Account Deactivated${mergedTarget ? ` (Merged into #${mergedTarget})` : ''}`
+        : (s.is_merged ? 'Active (Merged)' : 'Active');
+      const rowStyle = inactive ? ' style="background-color:#fee2e2; color:#dc2626; font-weight:bold;"' : '';
+      const tdStyle = inactive ? ' style="background-color:#fee2e2; color:#dc2626; font-weight:bold;"' : '';
+
+      tableHtml += `<tr${rowStyle}>`;
+      tableHtml += `<td${tdStyle}>${s.book_no || 'B.No: 1'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.sl_no || s.id}</td>`;
+      tableHtml += `<td${tdStyle}>${s.share_no || s.share_number || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${accStatus}</td>`;
+      tableHtml += `<td${tdStyle}>${s.shareholder_name || s.name || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.gender || 'M'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.aadhaar_card_no || s.aadhaar_ref || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.reg_date || s.registration_date || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.receipt_no || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${inactive ? 0 : (s.receipt_amount || 2000)}</td>`;
+      tableHtml += `<td${tdStyle}>${hasSecondInstallment(s) ? (s.date || '') : ''}</td>`;
+      tableHtml += `<td${tdStyle}>${hasSecondInstallment(s) ? (s.reciept || '') : ''}</td>`;
+      tableHtml += `<td${tdStyle}>${hasSecondInstallment(s) ? (s.amount || 0) : ''}</td>`;
+      tableHtml += `<td${tdStyle}>${inactive ? 0 : (s.total_amount || s.share_value || 2000)}</td>`;
+      tableHtml += `<td${tdStyle}>${getShareholderSharesCount(s)}</td>`;
+      tableHtml += `<td${tdStyle}>${s.schedule_cast || 'ಅ - ವರ್ಗ'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.address || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.nagara || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.road || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.place || s.village_name || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.taluk || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.district || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.pin_code || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.circle || s.circle_name || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${getMemberTypeByCategory(s.schedule_cast, s.member_type)}</td>`;
+      tableHtml += `<td${tdStyle}>${getShareholderOwnership(s)}</td>`;
+      tableHtml += `<td${tdStyle}>${s.tharava_date || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.tharava_no || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.mobile_no || s.mobile || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.photo_url || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.signature_url || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.thumb_url || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.photo_updated || 'No'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.signature_updated || 'No'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.thumb_updated || 'Yes'}</td>`;
+      tableHtml += `<td${tdStyle}>${s.nominee_name || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.nominee_aadhaar_no || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.nominee_mobile_no || ''}</td>`;
+      tableHtml += `<td${tdStyle}>${s.nominee_address || ''}</td>`;
       tableHtml += '</tr>';
     });
     tableHtml += '</tbody></table></body></html>';
