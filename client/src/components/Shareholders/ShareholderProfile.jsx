@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { ApiService, hasSecondInstallment, getMemberTypeByCategory, getShareholderOwnership, isShareholderInactive, getShareholderSharesCount, isEligibleForSecondInstallment } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import OfficialShareholderIDCard, { OfficialSocietySeal } from '../IDCards/OfficialShareholderIDCard';
+import { printShareholderHistoryReport } from './shareholderHistoryPrint';
 import {
   User, Edit, Coins, CreditCard, CalendarCheck, PackageCheck, FileSpreadsheet,
   X, Printer, Contact, CheckCircle2, ShieldCheck, MapPin, Phone, Building2,
@@ -334,6 +335,16 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
             >
               <Printer className="w-4 h-4 text-sky-400" />
               <span>ದಾಖಲೆ ಮುದ್ರಿಸಿ (Print Record)</span>
+            </button>
+
+            {/* Print History Report Button */}
+            <button
+              onClick={() => printShareholderHistoryReport(sh, history)}
+              className="px-3.5 py-1.5 text-amber-200 hover:text-white bg-amber-950/70 hover:bg-amber-900/90 border border-amber-700/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              title="ಶೇರುದಾರರ ಸಮಗ್ರ ಇತಿಹಾಸ ವರದಿ ಮುದ್ರಿಸಿ (Print Shareholder History Report)"
+            >
+              <Printer className="w-4 h-4 text-amber-400" />
+              <span>ಇತಿಹಾಸ ಮುದ್ರಿಸಿ (Print History)</span>
             </button>
 
             {/* Print Card Button (available when on ID Card tab) */}
@@ -960,9 +971,19 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     ಮೂಲ ನೋಂದಣಿ, ಷೇರುಗಳ ವಿಲೀನ, ೨-ಹಂತದ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ, ವಾರಸು ವರ್ಗಾವಣೆ, ನೇರ ವರ್ಗಾವಣೆ ಮತ್ತು ಶಾಸನಬದ್ಧ ತಿದ್ದುಪಡಿಗಳ ಇತಿಹಾಸ
                   </p>
                 </div>
-                <span className="text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
-                  {history.timeline?.length || 0} ಈವೆಂಟ್‌ಗಳು (Events)
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
+                    {history.timeline?.length || 0} ಈವೆಂಟ್‌ಗಳು (Events)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => printShareholderHistoryReport(sh, history)}
+                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>ಇತಿಹಾಸ ವರದಿ ಮುದ್ರಿಸಿ (Print History Report)</span>
+                  </button>
+                </div>
               </div>
 
               {(!history.timeline || history.timeline.length === 0) ? (
