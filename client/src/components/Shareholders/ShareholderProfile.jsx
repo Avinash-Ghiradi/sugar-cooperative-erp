@@ -139,7 +139,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
     const targetId = currentSh.shareholder_id || currentSh.id;
     setSavingIdDetails(true);
     try {
-      const trimmedName = String(idEditForm.shareholder_name || '').trim().slice(0, 10);
+      const trimmedName = String(idEditForm.shareholder_name || '').trim();
       const updatedSh = {
         ...currentSh,
         schedule_cast: idEditForm.schedule_cast,
@@ -1031,15 +1031,14 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                           className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
                         />
                       </div>
-                      <div>
+                      <div className="sm:col-span-2">
                         <label className="block text-[10px] text-slate-400 mb-1">
-                          ಸದಸ್ಯರ ಹೆಸರು (Member Name) <span className="text-amber-400 font-mono">({(idEditForm.shareholder_name || '').length}/10 max)</span>
+                          ಸದಸ್ಯರ ಹೆಸರು (Member Name)
                         </label>
                         <input
                           type="text"
-                          maxLength={10}
-                          value={(idEditForm.shareholder_name || '').slice(0, 10)}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, shareholder_name: e.target.value.slice(0, 10) }))}
+                          value={idEditForm.shareholder_name || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, shareholder_name: e.target.value }))}
                           className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
                           required
                         />
