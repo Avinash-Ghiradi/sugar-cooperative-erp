@@ -657,11 +657,11 @@ export default function VarasaTransferModule() {
 
           <button
             type="button"
-            onClick={printVarasaDocumentsChecklist}
+            onClick={() => printVarasaDocumentsChecklist(null)}
             className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-950/70 hover:bg-amber-900/90 text-amber-200 rounded-xl text-xs font-semibold border border-amber-700/80 transition-all cursor-pointer shadow-sm"
-            title="ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Varasa Documents Checklist)"
+            title="ಎಲ್ಲರಿಗೂ ಸಾಮಾನ್ಯ ವರಸಾ ದಾಖಲೆಗಳ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Common Varasa Documents Checklist)"
           >
-            <Printer className="w-3.5 h-3.5 text-amber-400" /> ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Documents Checklist)
+            <Printer className="w-3.5 h-3.5 text-amber-400" /> ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Common Checklist)
           </button>
 
           <button
@@ -1132,6 +1132,15 @@ export default function VarasaTransferModule() {
                             <span>ಮಂಜೂರಾತಿ</span>
                           </button>
                         )}
+
+                        <button
+                          type="button"
+                          onClick={() => printVarasaDocumentsChecklist(v)}
+                          className="p-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-700/60 transition-colors cursor-pointer"
+                          title="ಈ ಶೇರುದಾರರ ವಿವರಗಳೊಂದಿಗೆ ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Checklist with Shareholder Details)"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-amber-400" />
+                        </button>
 
                         <button
                           type="button"

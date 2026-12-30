@@ -1,20 +1,84 @@
-import { openPrintDialog } from '../SugarAllotment/sugarReceiptPrint';
+import { getCompanyLogo, DEFAULT_LOGO_PATH } from '../../services/organizationService';
+import { openPrintDialog, COOP_HANDSHAKE_BASE64, getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
+
+function esc(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 /**
- * Prints the exact A4 Portrait "ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು"
- * notice sheet matching the official factory template.
+ * Prints a neat, official A4 Portrait "ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು"
+ * notice & checklist sheet.
+ * - Common for all when `record` is null.
+ * - Includes particular shareholder/applicant details box when `record` is provided.
  */
-export function printVarasaDocumentsChecklist() {
+export function printVarasaDocumentsChecklist(record = null) {
+  const logoSrc = getAbsoluteAssetUrl(getCompanyLogo() || DEFAULT_LOGO_PATH);
+  const handshakeSrc = COOP_HANDSHAKE_BASE64;
+  const now = new Date();
+  const printDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
+  let shareholderBoxHtml = '';
+  if (record) {
+    const shareNo = record.share_no || record.existing_share_number || record.share_number || '—';
+    const shName = record.shareholder_name || record.existing_shareholder_name || record.name || '—';
+    const shPlace = record.shareholder_place || record.place || record.village_name || '—';
+    const heirName = record.varasa_member || record.heir_name || '';
+    const heirRel = record.heir_relationship || record.relationship || '';
+    const heirPlace = record.heir_place || shPlace;
+    const heirTaluk = record.heir_taluk || record.taluk || 'ಚಡಚಣ';
+    const mobile = record.heir_mobile || record.mobile || record.mobile_no || '';
+    const appId = record.transfer_id || record.receipt_no || '';
+
+    shareholderBoxHtml = `
+      <div class="sh-box">
+        <div class="sh-box-title">ಶೇರುದಾರರ / ವಾರಸಾ ಅರ್ಜಿ ವಿವರ (Shareholder Details)</div>
+        <table class="sh-grid">
+          <tr>
+            <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ (Share No)</td>
+            <td class="sh-val">#${esc(shareNo)}</td>
+            <td class="sh-lbl">ದಿನಾಂಕ (Date)</td>
+            <td class="sh-val">${esc(printDate)}</td>
+          </tr>
+          <tr>
+            <td class="sh-lbl">ಮೂಲ ಶೇರುದಾರರು</td>
+            <td class="sh-val">${esc(shName)}</td>
+            <td class="sh-lbl">ಮೂಲ ಸ್ಥಳ (Village)</td>
+            <td class="sh-val">${esc(shPlace)}</td>
+          </tr>
+          ${heirName ? `
+          <tr>
+            <td class="sh-lbl">ವಾರಸುದಾರರ ಹೆಸರು</td>
+            <td class="sh-val">${esc(heirName)}${heirRel ? ` (${esc(heirRel)})` : ''}</td>
+            <td class="sh-lbl">ಸ್ಥಳ & ತಾಲೂಕು</td>
+            <td class="sh-val">${esc(heirPlace)}, ತಾ॥ ${esc(heirTaluk)}</td>
+          </tr>
+          ` : ''}
+          ${(mobile || appId) ? `
+          <tr>
+            <td class="sh-lbl">ಅರ್ಜಿ / ರಶೀದಿ ನಂ</td>
+            <td class="sh-val">${esc(appId || '—')}</td>
+            <td class="sh-lbl">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</td>
+            <td class="sh-val">${esc(mobile || '—')}</td>
+          </tr>
+          ` : ''}
+        </table>
+      </div>
+    `;
+  }
+
   const html = `<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8" />
-  <title>Varasa_Documents_Checklist</title>
+  <title>Varasa_Documents_Checklist${record ? `_${esc(record.share_no || '')}` : ''}</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     @page {
       size: A4 portrait;
-      margin: 14mm 18mm;
+      margin: 12mm 14mm;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,138 +86,226 @@ export function printVarasaDocumentsChecklist() {
       background: #ffffff;
       color: #000000;
       margin: 0;
-      padding: 12px 16px;
-      line-height: 1.55;
+      padding: 0;
+      line-height: 1.5;
     }
-    .hdr-wrap {
-      text-align: center;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 6px;
-      margin-bottom: 24px;
+    .page-frame {
+      border: 2px solid #000;
+      padding: 14px 18px 18px 18px;
+      min-height: 266mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .hdr-kn {
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      margin: 0;
+    /* Official Dual-Emblem Statutory Header */
+    .hdr-box {
+      border: 2px solid #000;
+      margin-bottom: 14px;
     }
-    .hdr-en {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin: 3px 0 6px 0;
+    .hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      gap: 10px;
     }
+    .hdr-logo { width: 64px; height: 64px; object-fit: contain; }
+    .hdr-center { flex: 1; text-align: center; }
+    .hdr-kn { font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .hdr-en { font-size: 10px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
     .hdr-sub {
+      border-top: 1.5px solid #000;
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 0 4px;
-    }
-    .hdr-dept {
-      font-size: 18px;
+      align-items: center;
+      padding: 4px 14px;
+      font-size: 13px;
       font-weight: 800;
+      background: #f8fafc;
+    }
+    .hdr-dept { font-size: 15px; font-weight: 800; }
+
+    /* Document Title Banner */
+    .doc-title-wrap {
+      text-align: center;
+      margin: 10px 0 16px 0;
     }
     .doc-title {
-      text-align: center;
-      font-size: 22px;
+      display: inline-block;
+      font-size: 19px;
       font-weight: 800;
-      margin: 26px 0 38px 0;
+      border-bottom: 2px solid #000;
+      padding-bottom: 4px;
     }
-    .list-wrap {
-      margin: 0 auto;
-      padding-left: 14px;
-      max-width: 94%;
-      font-size: 17px;
-      font-weight: 600;
+
+    /* Optional Shareholder Box */
+    .sh-box {
+      border: 1.5px solid #000;
+      margin-bottom: 16px;
+    }
+    .sh-box-title {
+      background: #e2e8f0;
+      border-bottom: 1.5px solid #000;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .sh-grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .sh-grid td {
+      border: 1px solid #000;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .sh-lbl { font-weight: 700; background: #f8fafc; width: 22%; }
+    .sh-val { font-weight: 800; width: 28%; }
+
+    /* Checklist Box */
+    .checklist-card {
+      border: 1.5px solid #000;
+      padding: 16px 18px;
+      background: #ffffff;
     }
     .list-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 18px;
-      line-height: 1.7;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.65;
+    }
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .chk-box {
+      width: 16px;
+      height: 16px;
+      border: 1.8px solid #000;
+      margin-top: 4px;
+      flex-shrink: 0;
     }
     .item-num {
       min-width: 24px;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .item-txt {
-      flex: 1;
-    }
+    .item-txt { flex: 1; }
+
+    /* Timing Note */
     .timing-box {
       text-align: center;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 700;
-      margin: 72px 0 68px 0;
-      line-height: 1.85;
+      margin: 22px 0 18px 0;
+      padding: 10px 14px;
+      border: 1.5px dashed #000;
+      background: #f8fafc;
+      line-height: 1.75;
     }
-    .contact-wrap {
+
+    /* Footer Contact Box */
+    .footer-row {
       display: flex;
-      justify-content: flex-end;
-      padding-right: 16px;
-      margin-top: 24px;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+    .footer-note {
+      font-size: 11px;
+      color: #334155;
+      font-weight: 600;
     }
     .contact-box {
+      border: 1.5px solid #000;
+      padding: 8px 14px;
+      background: #f8fafc;
       text-align: left;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
-      line-height: 1.85;
+      line-height: 1.7;
+      min-width: 235px;
     }
   </style>
 </head>
 <body>
-  <div class="hdr-wrap">
-    <div class="hdr-kn">ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ, ಮರಗೂರ</div>
-    <div class="hdr-en">SRI BHIMASHANKAR SAHAKARI SAKKARE KARKHANE NIYAMIT MARGUR</div>
-    <div class="hdr-sub">
-      <span>ತಾಲೂಕ|| ಚಡಚಣ</span>
-      <span class="hdr-dept">ಶೇರು ವಿಭಾಗ</span>
-      <span>ಜಿಲ್ಲಾ|| ವಿಜಯಪುರ</span>
-    </div>
-  </div>
+  <div class="page-frame">
+    <div>
+      <div class="hdr-box">
+        <div class="hdr-top">
+          <img src="${logoSrc}" class="hdr-logo" onerror="this.style.display='none'" />
+          <div class="hdr-center">
+            <div class="hdr-kn">ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ, ಮರಗೂರ</div>
+            <div class="hdr-en">SRI BHIMASHANKAR SAHAKARI SAKKARE KARKHANE NIYAMIT MARGUR</div>
+          </div>
+          <img src="${handshakeSrc}" class="hdr-logo" onerror="this.style.display='none'" />
+        </div>
+        <div class="hdr-sub">
+          <span>ತಾಲೂಕ|| ಚಡಚಣ</span>
+          <span class="hdr-dept">ಶೇರು ವಿಭಾಗ</span>
+          <span>ಜಿಲ್ಲಾ|| ವಿಜಯಪುರ</span>
+        </div>
+      </div>
 
-  <div class="doc-title">ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು</div>
+      <div class="doc-title-wrap">
+        <div class="doc-title">ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು</div>
+      </div>
 
-  <div class="list-wrap">
-    <div class="list-item">
-      <span class="item-num">1)</span>
-      <span class="item-txt">ಮರಣ ಪ್ರಮಾಣ ಪತ್ರ</span>
-    </div>
-    <div class="list-item">
-      <span class="item-num">2)</span>
-      <span class="item-txt">ಉತ್ತರ ಜೀವತ ಪ್ರಮಾಣ ಪತ್ರ</span>
-    </div>
-    <div class="list-item">
-      <span class="item-num">3)</span>
-      <span class="item-txt">ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪತ್ರ, 1 - ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು</span>
-    </div>
-    <div class="list-item">
-      <span class="item-num">4)</span>
-      <span class="item-txt">ವಾರಸಾ ಮಾಡಿಕೊಳ್ಳುವವರ ಪೋಟೋ – 06</span>
-    </div>
-    <div class="list-item">
-      <span class="item-num">5)</span>
-      <span class="item-txt">ಜಮೀನ ಪಾಣಿ ಉತಾರಿ</span>
-    </div>
-    <div class="list-item">
-      <span class="item-num">6)</span>
-      <span class="item-txt">ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವದ ಪ್ರವೇಶ ಫೀ – 570 /- ತುಂಬಬೇಕು ಮತ್ತು ರಸೀದಿ ಪಡೆದುಕೊಳ್ಳಬೇಕು</span>
-    </div>
-  </div>
+      ${shareholderBoxHtml}
 
-  <div class="timing-box">
-    <div>ದೂರವಾಣಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5 ವರಗೆ</div>
-    <div>ಮತ್ತು ರಜೆ ದಿನಗಳನ್ನು ಹೊರತು ಪಡಿಸಿ</div>
-  </div>
+      <div class="checklist-card">
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">1)</span>
+          <span class="item-txt">ಮರಣ ಪ್ರಮಾಣ ಪತ್ರ</span>
+        </div>
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">2)</span>
+          <span class="item-txt">ಉತ್ತರ ಜೀವತ ಪ್ರಮಾಣ ಪತ್ರ</span>
+        </div>
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">3)</span>
+          <span class="item-txt">ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪತ್ರ, 1 - ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು</span>
+        </div>
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">4)</span>
+          <span class="item-txt">ವಾರಸಾ ಮಾಡಿಕೊಳ್ಳುವವರ ಪೋಟೋ – 06</span>
+        </div>
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">5)</span>
+          <span class="item-txt">ಜಮೀನ ಪಾಣಿ ಉತಾರಿ</span>
+        </div>
+        <div class="list-item">
+          <div class="chk-box"></div>
+          <span class="item-num">6)</span>
+          <span class="item-txt">ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವದ ಪ್ರವೇಶ ಫೀ – 570 /- ತುಂಬಬೇಕು ಮತ್ತು ರಸೀದಿ ಪಡೆದುಕೊಳ್ಳಬೇಕು</span>
+        </div>
+      </div>
 
-  <div class="contact-wrap">
-    <div class="contact-box">
-      <div>ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಿ</div>
-      <div>ಶೇರು ವಿಭಾಗ ಅಧಿಕಾರಿ</div>
-      <div>ಶ್ರೀ ಎಮ್. ಎನ್. ಪೊದ್ದಾರ</div>
-      <div>ಮೊ ನಂ :- +916362267344</div>
+      <div class="timing-box">
+        <div>ದೂರವಾಣಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5 ವರಗೆ</div>
+        <div>ಮತ್ತು ರಜೆ ದಿನಗಳನ್ನು ಹೊರತು ಪಡಿಸಿ</div>
+      </div>
+    </div>
+
+    <div class="footer-row">
+      <div class="footer-note">
+        ${record ? `ಶೇರು ನಂ: #${esc(record.share_no || record.existing_share_number || '—')} • ` : ''}ದಿನಾಂಕ: ${esc(printDate)}
+      </div>
+      <div class="contact-box">
+        <div>ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಿ</div>
+        <div>ಶೇರು ವಿಭಾಗ ಅಧಿಕಾರಿ</div>
+        <div>ಶ್ರೀ ಎಮ್. ಎನ್. ಪೊದ್ದಾರ</div>
+        <div>ಮೊ ನಂ :- +916362267344</div>
+      </div>
     </div>
   </div>
 </body>
