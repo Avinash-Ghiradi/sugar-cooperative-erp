@@ -126,7 +126,10 @@ export function resetCustomIdCardSettings() {
 }
 
 // Global Cloud Sync: Synchronizes uploaded logo, background & MD signature across all browsers/devices
+let _idCardCloudSyncPromise = null;
 export async function syncIdCardSettingsFromCloud() {
+  if (_idCardCloudSyncPromise) return _idCardCloudSyncPromise;
+  _idCardCloudSyncPromise = (async () => {
   try {
     const cloudRecords = await CloudDbService.getCollection('id_card_settings');
     const cloudConfig = cloudRecords && cloudRecords.length > 0 ? cloudRecords[0] : null;
@@ -173,8 +176,12 @@ export async function syncIdCardSettingsFromCloud() {
     }
   } catch (err) {
     console.warn('syncIdCardSettingsFromCloud error:', err);
+  } finally {
+    _idCardCloudSyncPromise = null;
   }
   return getCustomIdCardSettings();
+  })();
+  return _idCardCloudSyncPromise;
 }
 
 // Client-side helper to compress and optimize uploaded logo image
@@ -392,6 +399,10 @@ export default function OfficialShareholderIDCard({
       setGlobalSettings(getCustomIdCardSettings());
     };
     window.addEventListener('id_card_settings_updated', handleUpdate);
+    // Ensure cloud-synced background, logo & signature load on mobile / direct profile open
+    syncIdCardSettingsFromCloud().then((synced) => {
+      if (synced) setGlobalSettings(synced);
+    });
     return () => window.removeEventListener('id_card_settings_updated', handleUpdate);
   }, []);
 

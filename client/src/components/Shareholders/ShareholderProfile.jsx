@@ -97,6 +97,13 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
 
   const [printSides, setPrintSides] = useState('both');
   const [printMode, setPrintMode] = useState(null); // 'id_card' | 'record' | null // 'both', 'front', 'back'
+  const [viewportWidth, setViewportWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1024));
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
         const handleBeforePrint = () => {
@@ -345,17 +352,17 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
             </button>
           </div>
 
-          {/* Bottom Line: All Action Buttons in ONE line below information */}
-          <div className="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-2.5">
+          {/* Bottom Line: Neat 2-col grid on mobile, flex-wrap on desktop */}
+          <div className="pt-2.5 border-t border-slate-800/70 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             {/* Edit Record Button */}
             {isShareholderInactive(sh) ? (
               <button
                 disabled
-                className="px-3.5 py-1.5 text-slate-500 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-not-allowed opacity-50"
+                className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-slate-500 bg-slate-900 border border-slate-800 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 cursor-not-allowed opacity-50"
                 title="ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯಗೊಂಡ ಖಾತೆ - ತಿದ್ದುಪಡಿ ಅಸಾಧ್ಯ"
               >
-                <Edit className="w-4 h-4" />
-                <span>ಖಾತೆ ನಿಷ್ಕ್ರಿಯ (Disabled)</span>
+                <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">ಖಾತೆ ನಿಷ್ಕ್ರಿಯ</span>
               </button>
             ) : (
               <button
@@ -364,82 +371,71 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     onEditRecord(sh);
                   }
                 }}
-                className="px-3.5 py-1.5 text-white bg-sky-600 hover:bg-sky-500 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-sky-950"
+                className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-white bg-sky-600 hover:bg-sky-500 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer shadow-md shadow-sky-950"
                 title="ಶಾಸನಬದ್ಧ 38-ಕಾಲಂಗಳ ದಾಖಲೆ ತಿದ್ದುಪಡಿ (Edit Statutory Shareholder Record)"
               >
-                <Edit className="w-4 h-4" />
-                <span>ದಾಖಲೆ ತಿದ್ದುಪಡಿ (Edit Record)</span>
+                <Edit className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">ದಾಖಲೆ ತಿದ್ದುಪಡಿ</span>
               </button>
             )}
 
             {/* ID Card Tab Switch Button */}
             <button
               onClick={() => setActiveTab('id_card')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'id_card'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-emerald-300 bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-700/80'
               }`}
             >
-              <Contact className="w-4 h-4 text-emerald-400" /> ಗುರುತಿನ ಚೀಟಿ (ID Card)
+              <Contact className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-emerald-300" />
+              <span className="truncate">ಗುರುತಿನ ಚೀಟಿ (ID Card)</span>
             </button>
 
             {/* Print Record Button */}
             <button
               onClick={handlePrintShareholderRecord}
-              className="px-3.5 py-1.5 text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center sm:justify-start gap-1.5 transition-colors cursor-pointer shadow-sm"
               title="ಶಾಸನಬದ್ಧ ನಮೂನೆ ವಹಿ ದಾಖಲೆ ಪತ್ರ ಮುದ್ರಿಸಿ (Print Statutory Shareholder Record)"
             >
-              <Printer className="w-4 h-4 text-sky-400" />
-              <span>ದಾಖಲೆ ಮುದ್ರಿಸಿ (Print Record)</span>
+              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-sky-400" />
+              <span className="truncate">ದಾಖಲೆ ಮುದ್ರಿಸಿ</span>
             </button>
 
             {/* Print History Report Button */}
             <button
               onClick={() => printShareholderHistoryReport(sh, history)}
-              className="px-3.5 py-1.5 text-amber-200 hover:text-white bg-amber-950/70 hover:bg-amber-900/90 border border-amber-700/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-amber-200 hover:text-white bg-amber-950/70 hover:bg-amber-900/90 border border-amber-700/80 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-colors cursor-pointer shadow-sm"
               title="ಶೇರುದಾರರ ಸಮಗ್ರ ಇತಿಹಾಸ ವರದಿ ಮುದ್ರಿಸಿ (Print Shareholder History Report)"
             >
-              <Printer className="w-4 h-4 text-amber-400" />
-              <span>ಇತಿಹಾಸ ಮುದ್ರಿಸಿ (Print History)</span>
+              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-amber-400" />
+              <span className="truncate">ಇತಿಹಾಸ ಮುದ್ರಿಸಿ</span>
             </button>
 
             {/* Print Varasa Documents Checklist Button */}
             <button
               onClick={() => printVarasaDocumentsChecklist(sh)}
-              className="px-3.5 py-1.5 text-teal-200 hover:text-white bg-teal-950/70 hover:bg-teal-900/90 border border-teal-700/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-teal-200 hover:text-white bg-teal-950/70 hover:bg-teal-900/90 border border-teal-700/80 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-colors cursor-pointer shadow-sm"
               title="ಈ ಶೇರುದಾರರ ವಿವರಗಳೊಂದಿಗೆ ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Varasa Documents Checklist)"
             >
-              <FileText className="w-4 h-4 text-teal-400" />
-              <span>ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ</span>
+              <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-teal-400" />
+              <span className="truncate">ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ</span>
             </button>
 
             {/* Print Vargavane Documents Checklist Button */}
             <button
               onClick={() => printVargavaneDocumentsChecklist(sh)}
-              className="px-3.5 py-1.5 text-sky-200 hover:text-white bg-sky-950/70 hover:bg-sky-900/90 border border-sky-700/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 text-sky-200 hover:text-white bg-sky-950/70 hover:bg-sky-900/90 border border-sky-700/80 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-colors cursor-pointer shadow-sm"
               title="ಈ ಶೇರುದಾರರ ವಿವರಗಳೊಂದಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Vargavane Documents Checklist)"
             >
-              <FileText className="w-4 h-4 text-sky-400" />
-              <span>ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ</span>
+              <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-sky-400" />
+              <span className="truncate">ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ</span>
             </button>
-
-            {/* Print Card Button (available when on ID Card tab) */}
-            {activeTab === 'id_card' && (
-              <button
-                onClick={handlePrintIdCard}
-                className="px-3.5 py-1.5 text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
-                title="ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಿ (Print Official ID Card)"
-              >
-                <Printer className="w-4 h-4" />
-                <span>ಕಾರ್ಡ್ ಮುದ್ರಿಸಿ</span>
-              </button>
-            )}
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex overflow-x-auto border-b border-slate-800 bg-slate-900/50 px-2 sm:px-4 no-scrollbar touch-pan-x">
+        <div className="shrink-0 flex overflow-x-auto border-b border-slate-800 bg-slate-900/50 px-2 sm:px-4 no-scrollbar touch-pan-x">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -824,13 +820,13 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
               </div>
 
               {/* Card Presentation Container */}
-              <div className="py-8 flex flex-col items-center justify-center bg-slate-900/40 rounded-3xl border border-slate-800/80 p-6">
+              <div className="py-5 sm:py-8 flex flex-col items-center justify-center bg-slate-900/40 rounded-3xl border border-slate-800/80 px-2 sm:p-6 overflow-x-auto">
                 <OfficialShareholderIDCard
                   shareholder={sh}
                   side={idCardSide}
                   showSeal={idCardSeal}
                   cardSize={cardSize}
-                  scale={1.25}
+                  scale={viewportWidth < 430 ? 0.8 : viewportWidth < 580 ? 0.95 : 1.25}
                 />
                 <p className="text-[11px] text-slate-400 mt-4 text-center font-medium">
                   {cardSize === '95x65'
