@@ -9,6 +9,7 @@ import VarasaTransferModal from './VarasaTransferModal';
 import VarasaPrintModal from './VarasaPrintModal';
 import RegisterListPrintModal from '../Common/RegisterListPrintModal';
 import VarasaDocxExportModal from './VarasaDocxExportModal';
+import { printVarasaDocumentsChecklist } from './varasaDocumentsPrint';
 import {
   FileSpreadsheet, Search, Plus, CheckCircle2, Clock, X, Lock, Save,
   Download, Upload, Filter, Printer, Trash2, Edit3, User, MapPin,
@@ -652,6 +653,15 @@ export default function VarasaTransferModule() {
             title="ವಾರಸುದಾರರ ಶೇರು ವರ್ಗಾವಣೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Varasa List)"
           >
             <Printer className="w-3.5 h-3.5 text-blue-400" /> ಪಟ್ಟಿಯನ್ನು ಮುದ್ರಿಸಿ (Print List)
+          </button>
+
+          <button
+            type="button"
+            onClick={printVarasaDocumentsChecklist}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-950/70 hover:bg-amber-900/90 text-amber-200 rounded-xl text-xs font-semibold border border-amber-700/80 transition-all cursor-pointer shadow-sm"
+            title="ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Varasa Documents Checklist)"
+          >
+            <Printer className="w-3.5 h-3.5 text-amber-400" /> ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Documents Checklist)
           </button>
 
           <button
