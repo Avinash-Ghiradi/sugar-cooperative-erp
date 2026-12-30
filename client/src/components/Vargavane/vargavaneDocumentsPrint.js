@@ -1,6 +1,6 @@
-import { getCompanyLogo, DEFAULT_LOGO_PATH } from '../../services/organizationService';
+import { getCompanyLogo, DEFAULT_LOGO_PATH, getHandshakeLogo, DEFAULT_HANDSHAKE_PATH } from '../../services/organizationService';
 import { getShareholderSharesCount } from '../../services/api';
-import { COOP_HANDSHAKE_BASE64, getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
+import { getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
 
 function esc(val) {
   return String(val ?? '')
@@ -87,7 +87,7 @@ function printInPlace(html) {
  */
 export function printVargavaneDocumentsChecklist(record = null) {
   const logoSrc = getAbsoluteAssetUrl(getCompanyLogo() || DEFAULT_LOGO_PATH);
-  const handshakeSrc = COOP_HANDSHAKE_BASE64;
+  const handshakeSrc = getAbsoluteAssetUrl(getHandshakeLogo() || DEFAULT_HANDSHAKE_PATH);
   const now = new Date();
   const printDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
 
@@ -233,6 +233,7 @@ export function printVargavaneDocumentsChecklist(record = null) {
       background: #ffffff;
     }
     .hdr-logo { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+    .hdr-handshake { width: 64px; height: 44px; object-fit: contain; flex-shrink: 0; }
     .hdr-center { flex: 1; text-align: center; }
     .hdr-kn {
       font-size: 16.5px;
@@ -433,7 +434,7 @@ export function printVargavaneDocumentsChecklist(record = null) {
             <div class="hdr-kn">ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿ, ಮರಗೂರ</div>
             <div class="hdr-en">SRI BHIMASHANKAR SAHAKARI SAKKARE KARKHANE NIYAMIT MARGUR</div>
           </div>
-          <img src="${handshakeSrc}" class="hdr-logo" onerror="this.style.display='none'" />
+          <img src="${handshakeSrc}" class="hdr-handshake" onerror="this.style.display='none'" />
         </div>
         <div class="hdr-sub">
           <span>ತಾಲೂಕ|| ಚಡಚಣ</span>
