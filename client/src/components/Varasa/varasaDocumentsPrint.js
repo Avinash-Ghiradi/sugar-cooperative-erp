@@ -117,7 +117,7 @@ export function printVarasaDocumentsChecklist(record = null) {
   <style>
     @page {
       size: A4 portrait;
-      margin: 11mm 13mm;
+      margin: 8mm 10mm;
     }
     * { box-sizing: border-box; }
     body {
@@ -126,15 +126,15 @@ export function printVarasaDocumentsChecklist(record = null) {
       color: #0f172a;
       margin: 0;
       padding: 0;
-      line-height: 1.45;
+      line-height: 1.35;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
     .page-frame {
       border: 2px solid #0f172a;
       border-radius: 6px;
-      padding: 16px 20px;
-      min-height: 270mm;
+      padding: 10px 14px;
+      page-break-inside: avoid;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -145,44 +145,44 @@ export function printVarasaDocumentsChecklist(record = null) {
       border: 1.5px solid #0f172a;
       border-radius: 5px;
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
     .hdr-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      gap: 12px;
+      padding: 6px 10px;
+      gap: 10px;
       background: #ffffff;
     }
-    .hdr-logo { width: 62px; height: 62px; object-fit: contain; flex-shrink: 0; }
+    .hdr-logo { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
     .hdr-center { flex: 1; text-align: center; }
     .hdr-kn {
-      font-size: 21px;
+      font-size: 17.5px;
       font-weight: 800;
       color: #000000;
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .hdr-en {
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
       color: #334155;
-      letter-spacing: 1.1px;
-      margin-top: 2px;
+      letter-spacing: 0.9px;
+      margin-top: 1px;
     }
     .hdr-sub {
       border-top: 1.5px solid #0f172a;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 14px;
-      font-size: 13px;
+      padding: 3px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       background: #f1f5f9;
       color: #0f172a;
     }
     .hdr-dept {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.3px;
     }
@@ -190,22 +190,22 @@ export function printVarasaDocumentsChecklist(record = null) {
     /* Title Banner */
     .doc-title-wrap {
       text-align: center;
-      margin: 6px 0 16px 0;
+      margin: 2px 0 8px 0;
     }
     .doc-title {
       display: inline-block;
-      font-size: 20px;
+      font-size: 16.5px;
       font-weight: 800;
       color: #000000;
-      padding: 4px 18px;
+      padding: 2px 14px;
       border-bottom: 2px solid #0f172a;
     }
     .doc-subtitle {
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
       color: #64748b;
-      letter-spacing: 1.2px;
-      margin-top: 4px;
+      letter-spacing: 1px;
+      margin-top: 2px;
       text-transform: uppercase;
     }
 
@@ -214,7 +214,7 @@ export function printVarasaDocumentsChecklist(record = null) {
       border: 1.5px solid #0f172a;
       border-radius: 5px;
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
     .card-hdr {
       display: flex;
@@ -222,16 +222,16 @@ export function printVarasaDocumentsChecklist(record = null) {
       align-items: center;
       background: #f1f5f9;
       border-bottom: 1.5px solid #0f172a;
-      padding: 6px 12px;
-      font-size: 12.5px;
+      padding: 4px 10px;
+      font-size: 11px;
       font-weight: 800;
       color: #0f172a;
     }
     .card-hdr-en {
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 700;
       color: #475569;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
     }
 
     /* Shareholder Grid */
@@ -239,22 +239,22 @@ export function printVarasaDocumentsChecklist(record = null) {
     .sh-grid td {
       border-top: 1px solid #cbd5e1;
       border-right: 1px solid #cbd5e1;
-      padding: 6px 10px;
+      padding: 3.5px 8px;
       vertical-align: middle;
     }
     .sh-grid tr:first-child td { border-top: none; }
     .sh-grid td:last-child { border-right: none; }
     .sh-lbl {
       font-weight: 700;
-      font-size: 12px;
+      font-size: 10.5px;
       color: #1e293b;
       background: #f8fafc;
       width: 23%;
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .sh-sub {
       display: block;
-      font-size: 8.5px;
+      font-size: 7.5px;
       font-weight: 600;
       color: #64748b;
       text-transform: uppercase;
@@ -263,7 +263,7 @@ export function printVarasaDocumentsChecklist(record = null) {
     }
     .sh-val {
       font-weight: 700;
-      font-size: 13px;
+      font-size: 11.5px;
       color: #000000;
       width: 27%;
     }
@@ -275,8 +275,8 @@ export function printVarasaDocumentsChecklist(record = null) {
       background: #f8fafc;
       border-bottom: 1.5px solid #0f172a;
       border-right: 1px solid #cbd5e1;
-      padding: 7px 10px;
-      font-size: 11.5px;
+      padding: 4px 8px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #0f172a;
       text-align: center;
@@ -285,38 +285,38 @@ export function printVarasaDocumentsChecklist(record = null) {
     .doc-table td {
       border-top: 1px solid #cbd5e1;
       border-right: 1px solid #cbd5e1;
-      padding: 10px 12px;
-      font-size: 15.5px;
+      padding: 5.5px 10px;
+      font-size: 12.5px;
       font-weight: 600;
       color: #000000;
       vertical-align: middle;
-      line-height: 1.55;
+      line-height: 1.38;
     }
     .doc-table tr:first-child td { border-top: none; }
     .doc-table td:last-child { border-right: none; }
-    .col-sl { width: 8%; text-align: center; font-weight: 800; font-size: 15px; }
+    .col-sl { width: 8%; text-align: center; font-weight: 800; font-size: 12.5px; }
     .col-txt { width: 80%; }
     .col-chk { width: 12%; text-align: center; }
     .chk-box {
       display: inline-block;
-      width: 17px;
-      height: 17px;
-      border: 1.6px solid #0f172a;
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #0f172a;
       border-radius: 3px;
     }
 
     /* Timing Banner */
     .timing-box {
       text-align: center;
-      font-size: 14.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #0f172a;
-      margin: 14px 0 18px 0;
-      padding: 10px 14px;
+      margin: 6px 0 8px 0;
+      padding: 6px 10px;
       border: 1.5px dashed #334155;
       border-radius: 5px;
       background: #f8fafc;
-      line-height: 1.7;
+      line-height: 1.45;
     }
 
     /* Bottom Footer & Contact Card */
@@ -324,36 +324,36 @@ export function printVarasaDocumentsChecklist(record = null) {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 16px;
+      gap: 12px;
       border-top: 1.5px solid #cbd5e1;
-      padding-top: 12px;
+      padding-top: 8px;
     }
     .footer-left {
-      font-size: 11px;
+      font-size: 10px;
       color: #475569;
       font-weight: 600;
-      line-height: 1.6;
+      line-height: 1.45;
     }
     .contact-card {
       border: 1.5px solid #0f172a;
       border-radius: 5px;
       overflow: hidden;
-      min-width: 245px;
+      min-width: 215px;
     }
     .contact-hdr {
       background: #f1f5f9;
       border-bottom: 1px solid #0f172a;
-      padding: 4px 12px;
-      font-size: 11.5px;
+      padding: 3px 10px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #0f172a;
     }
     .contact-body {
-      padding: 7px 12px;
-      font-size: 14px;
+      padding: 5px 10px;
+      font-size: 12px;
       font-weight: 700;
       color: #000000;
-      line-height: 1.6;
+      line-height: 1.4;
     }
   </style>
 </head>
