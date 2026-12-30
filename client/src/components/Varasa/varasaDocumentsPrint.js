@@ -1,4 +1,5 @@
 import { getCompanyLogo, DEFAULT_LOGO_PATH } from '../../services/organizationService';
+import { getShareholderSharesCount } from '../../services/api';
 import { openPrintDialog, COOP_HANDSHAKE_BASE64, getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
 
 function esc(val) {
@@ -6,6 +7,21 @@ function esc(val) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+function formatRegDate(val) {
+  if (!val || val === '—' || val === '-') return '—';
+  const clean = String(val).trim();
+  const num = Number(clean);
+  if (!isNaN(num) && num > 1000 && num < 70000 && !clean.includes('/') && !clean.includes('-')) {
+    const d = new Date(Math.round((num - 25569) * 86400 * 1000));
+    if (!isNaN(d.getTime())) {
+      return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+    }
+  }
+  const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return clean;
 }
 
 /**
@@ -30,7 +46,10 @@ export function printVarasaDocumentsChecklist(record = null) {
     const heirPlace = record.heir_place || shPlace;
     const heirTaluk = record.heir_taluk || record.taluk || 'ಚಡಚಣ';
     const mobile = record.heir_mobile || record.mobile || record.mobile_no || '';
-    const appId = record.transfer_id || record.receipt_no || '';
+    const appId = record.receipt_no || record.transfer_id || '';
+    const regDate = formatRegDate(record.reg_date || record.registration_date || record.date);
+    const sharesCount = getShareholderSharesCount(record) || parseInt(record.no_of_shares || record.number_of_shares || 1, 10) || 1;
+    const totalAmt = Number(record.total_amount || record.share_value || record.receipt_amount || 0);
 
     shareholderBoxHtml = `
       <div class="sh-box">
@@ -39,14 +58,20 @@ export function printVarasaDocumentsChecklist(record = null) {
           <tr>
             <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ (Share No)</td>
             <td class="sh-val">#${esc(shareNo)}</td>
-            <td class="sh-lbl">ದಿನಾಂಕ (Date)</td>
-            <td class="sh-val">${esc(printDate)}</td>
+            <td class="sh-lbl">ನೋಂದಣಿ ದಿನಾಂಕ (Reg. Date)</td>
+            <td class="sh-val">${esc(regDate)}</td>
           </tr>
           <tr>
             <td class="sh-lbl">ಮೂಲ ಶೇರುದಾರರು</td>
             <td class="sh-val">${esc(shName)}</td>
             <td class="sh-lbl">ಮೂಲ ಸ್ಥಳ (Village)</td>
             <td class="sh-val">${esc(shPlace)}</td>
+          </tr>
+          <tr>
+            <td class="sh-lbl">ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares)</td>
+            <td class="sh-val">${esc(sharesCount)}</td>
+            <td class="sh-lbl">ಒಟ್ಟು ಮೊತ್ತ (Amount)</td>
+            <td class="sh-val">₹ ${totalAmt.toLocaleString('en-IN')}</td>
           </tr>
           ${heirName ? `
           <tr>
@@ -58,7 +83,7 @@ export function printVarasaDocumentsChecklist(record = null) {
           ` : ''}
           ${(mobile || appId) ? `
           <tr>
-            <td class="sh-lbl">ಅರ್ಜಿ / ರಶೀದಿ ನಂ</td>
+            <td class="sh-lbl">ರಶೀದಿ / ಅರ್ಜಿ ನಂ</td>
             <td class="sh-val">${esc(appId || '—')}</td>
             <td class="sh-lbl">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</td>
             <td class="sh-val">${esc(mobile || '—')}</td>
