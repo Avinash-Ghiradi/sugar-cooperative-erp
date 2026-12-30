@@ -1672,6 +1672,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
           onClose={() => {
             setActiveProfileId(null);
             setActiveProfileTab('ledger');
+            if (typeof loadShareholders === 'function') loadShareholders();
           }}
           onEditRecord={(sh) => {
             setActiveProfileId(null);

@@ -98,6 +98,73 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
   const [printSides, setPrintSides] = useState('both');
   const [printMode, setPrintMode] = useState(null); // 'id_card' | 'record' | null // 'both', 'front', 'back'
   const [viewportWidth, setViewportWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1024));
+  const [editingIdDetails, setEditingIdDetails] = useState(false);
+  const [idEditForm, setIdEditForm] = useState({});
+  const [savingIdDetails, setSavingIdDetails] = useState(false);
+  const [idDetailsConfirmed, setIdDetailsConfirmed] = useState(false);
+  const [showIdConfirmModal, setShowIdConfirmModal] = useState(false);
+
+  const openIdDetailsEditor = () => {
+    const currentSh = profile?.shareholder;
+    if (!currentSh) return;
+    setIdEditForm({
+      share_no: currentSh.share_no || currentSh.share_number || '',
+      schedule_cast: currentSh.schedule_cast || 'ಅ',
+      shareholder_name: currentSh.shareholder_name || currentSh.name || '',
+      place: currentSh.place || currentSh.village_name || '',
+      taluk: currentSh.taluk || 'ಚಡಚಣ',
+      district: currentSh.district || 'ವಿಜಯಪುರ',
+      book_no: currentSh.book_no || '',
+      reg_date: currentSh.reg_date || currentSh.registration_date || currentSh.date || '',
+      receipt_no: currentSh.receipt_no || '',
+      aadhaar_no: currentSh.aadhaar_no || currentSh.aadhar_no || '',
+      mobile: currentSh.mobile || currentSh.mobile_no || '',
+      no_of_shares: currentSh.no_of_shares || currentSh.number_of_shares || 1
+    });
+    setEditingIdDetails(true);
+  };
+
+  const handleSaveIdDetails = async (e) => {
+    if (e) e.preventDefault();
+    const currentSh = profile?.shareholder;
+    if (!currentSh) return;
+    const targetId = currentSh.shareholder_id || currentSh.id;
+    setSavingIdDetails(true);
+    try {
+      const updatedSh = {
+        ...currentSh,
+        share_no: String(idEditForm.share_no || '').trim(),
+        share_number: String(idEditForm.share_no || '').trim(),
+        schedule_cast: idEditForm.schedule_cast,
+        shareholder_name: String(idEditForm.shareholder_name || '').trim(),
+        name: String(idEditForm.shareholder_name || '').trim(),
+        place: String(idEditForm.place || '').trim(),
+        village_name: String(idEditForm.place || '').trim(),
+        taluk: String(idEditForm.taluk || '').trim(),
+        district: String(idEditForm.district || '').trim(),
+        book_no: String(idEditForm.book_no || '').trim(),
+        reg_date: String(idEditForm.reg_date || '').trim(),
+        registration_date: String(idEditForm.reg_date || '').trim(),
+        receipt_no: String(idEditForm.receipt_no || '').trim(),
+        aadhaar_no: String(idEditForm.aadhaar_no || '').trim(),
+        aadhar_no: String(idEditForm.aadhaar_no || '').trim(),
+        mobile: String(idEditForm.mobile || '').trim(),
+        mobile_no: String(idEditForm.mobile || '').trim(),
+        no_of_shares: Number(idEditForm.no_of_shares) || 1,
+        number_of_shares: Number(idEditForm.no_of_shares) || 1
+      };
+      await ApiService.updateShareholder(targetId, updatedSh);
+      setProfile(prev => (prev ? { ...prev, shareholder: updatedSh } : prev));
+      window.dispatchEvent(new CustomEvent('shareholder_record_updated', { detail: updatedSh }));
+      setEditingIdDetails(false);
+      setIdDetailsConfirmed(true);
+      if (showToast) showToast('ಗುರುತಿನ ಚೀಟಿ ವಿವರಗಳು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲ್ಪಟ್ಟಿವೆ ಮತ್ತು ಎಲ್ಲೆಡೆ ನವೀಕರಿಸಲಾಗಿದೆ!');
+    } catch (err) {
+      if (showToast) showToast('ವಿವರಗಳನ್ನು ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ: ' + (err?.message || err), 'error');
+    } finally {
+      setSavingIdDetails(false);
+    }
+  };
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -132,7 +199,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
     };
   }, [activeTab]);
 
-    const handlePrintIdCard = () => {
+    const executePrintIdCard = () => {
     setPrintMode('id_card');
     document.body.classList.remove('shareholder-record-printing');
     document.body.classList.add('id-card-printing');
@@ -154,6 +221,10 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
       window.print();
       setTimeout(cleanup, 2500);
     }, 150);
+  };
+
+  const handlePrintIdCard = () => {
+    setShowIdConfirmModal(true);
   };
 
   const handlePrintShareholderRecord = () => {
@@ -833,6 +904,236 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     ? 'ಲ್ಯಾಮಿನೇಷನ್ ಪೌಚ್ ಅಳತೆ (95.0mm × 65.0mm Pouch) • Attested with Official Stamp & Signatures'
                     : 'Standard Statutory Cooperative ID Card Dimensions (85.6mm × 54.0mm CR80) • Attested with Official Stamp & Signatures'}
                 </p>
+              </div>
+
+              {/* ID Card Details Confirmation & Inline Edit Everywhere Card */}
+              <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className={`w-4 h-4 ${idDetailsConfirmed ? 'text-emerald-400' : 'text-amber-400'}`} />
+                    <h3 className="font-bold text-slate-200 text-xs">
+                      ಗುರುತಿನ ಚೀಟಿ ವಿವರಗಳ ದೃಢೀಕರಣ ಮತ್ತು ತಿದ್ದುಪಡಿ (ID Card Details Confirmation)
+                    </h3>
+                    {idDetailsConfirmed && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
+                        ✓ ದೃಢೀಕರಿಸಲಾಗಿದೆ (Confirmed)
+                      </span>
+                    )}
+                  </div>
+                  {!editingIdDetails ? (
+                    <div className="flex items-center gap-2">
+                      {!idDetailsConfirmed && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIdDetailsConfirmed(true);
+                            if (showToast) showToast('ಗುರುತಿನ ಚೀಟಿ ವಿವರಗಳು ದೃಢೀಕರಿಸಲ್ಪಟ್ಟಿವೆ!');
+                          }}
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-bold cursor-pointer transition-colors"
+                        >
+                          ✓ ವಿವರ ಸರಿಯಿದೆ (Confirm)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={openIdDetailsEditor}
+                        className="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                        <span>ಇಲ್ಲಿಯೇ ತಿದ್ದುಪಡಿ ಮಾಡಿ (Edit Details)</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditingIdDetails(false)}
+                      className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-semibold cursor-pointer"
+                    >
+                      ರದ್ದುಮಾಡಿ (Cancel)
+                    </button>
+                  )}
+                </div>
+
+                {!editingIdDetails ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಶೇರು ನಂ (Share No)</div>
+                      <div className="font-mono font-bold text-emerald-400 mt-0.5">{sh.share_no || sh.share_number || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ವರ್ಗ (Category)</div>
+                      <div className="font-bold text-slate-200 mt-0.5">{sh.schedule_cast || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80 col-span-2">
+                      <div className="text-[10px] text-slate-400">ಸದಸ್ಯರ ಹೆಸರು (Member Name)</div>
+                      <div className="font-bold text-slate-100 mt-0.5">{sh.shareholder_name || sh.name || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಸ್ಥಳ / ಗ್ರಾಮ (Place)</div>
+                      <div className="font-semibold text-slate-200 mt-0.5">{sh.place || sh.village_name || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ತಾಲೂಕು (Taluk)</div>
+                      <div className="font-semibold text-slate-200 mt-0.5">{sh.taluk || 'ಚಡಚಣ'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಜಿಲ್ಲೆ (District)</div>
+                      <div className="font-semibold text-slate-200 mt-0.5">{sh.district || 'ವಿಜಯಪುರ'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಪುಸ್ತಕ ನಂ (Book No)</div>
+                      <div className="font-mono font-semibold text-sky-400 mt-0.5">{sh.book_no || 'B.No: 1'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date)</div>
+                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.reg_date || sh.registration_date || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ರಶೀದಿ ನಂ (Receipt No)</div>
+                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.receipt_no || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಆಧಾರ್ ನಂ (Aadhaar)</div>
+                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.aadhaar_no || sh.aadhar_no || '—'}</div>
+                    </div>
+                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+                      <div className="text-[10px] text-slate-400">ಮೊಬೈಲ್ ನಂ (Mobile)</div>
+                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.mobile || sh.mobile_no || '—'}</div>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveIdDetails} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಶೇರು ನಂ (Share No)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.share_no || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, share_no: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ವರ್ಗ (Category)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.schedule_cast || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, schedule_cast: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಸದಸ್ಯರ ಹೆಸರು (Member Name)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.shareholder_name || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, shareholder_name: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಸ್ಥಳ / ಗ್ರಾಮ (Place)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.place || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, place: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ತಾಲೂಕು (Taluk)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.taluk || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, taluk: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಜಿಲ್ಲೆ (District)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.district || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, district: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಪುಸ್ತಕ ನಂ (Book No)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.book_no || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, book_no: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.reg_date || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, reg_date: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ರಶೀದಿ ನಂ (Receipt No)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.receipt_no || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, receipt_no: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಆಧಾರ್ ನಂ (Aadhaar)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.aadhaar_no || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, aadhaar_no: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಮೊಬೈಲ್ ನಂ (Mobile)</label>
+                        <input
+                          type="text"
+                          value={idEditForm.mobile || ''}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, mobile: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-400 mb-1">ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={idEditForm.no_of_shares ?? 1}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, no_of_shares: e.target.value }))}
+                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setEditingIdDetails(false)}
+                        className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold cursor-pointer"
+                      >
+                        ರದ್ದುಮಾಡಿ (Cancel)
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={savingIdDetails}
+                        className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold cursor-pointer shadow-lg shadow-emerald-950/60"
+                      >
+                        {savingIdDetails ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ...' : '✓ ಉಳಿಸಿ ಮತ್ತು ಎಲ್ಲೆಡೆ ನವೀಕರಿಸಿ (Save & Update Everywhere)'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
 
               {/* Section 6: Quick Upload / Camera Capture for Shareholder Photo, Signature & Thumb Impression */}
@@ -2210,6 +2511,52 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
       title={captureModalConfig.title}
       initialImage={captureModalConfig.initialImage}
     />
+
+    {showIdConfirmModal && (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 className="text-sm font-bold text-slate-100">ಗುರುತಿನ ಚೀಟಿ ವಿವರಗಳ ದೃಢೀಕರಣ</h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">ಮುದ್ರಿಸುವ ಮೊದಲು ಕೆಳಗಿನ ವಿವರಗಳು ಸರಿಯಾಗಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ:</p>
+            </div>
+            <button onClick={() => setShowIdConfirmModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <div><span className="text-slate-400 text-[10px] block">ಶೇರು ನಂ</span><strong className="text-emerald-400 font-mono">{sh.share_no || sh.share_number}</strong></div>
+            <div><span className="text-slate-400 text-[10px] block">ವರ್ಗ / ಪುಸ್ತಕ</span><strong className="text-slate-200">{sh.schedule_cast || '—'} ({sh.book_no || 'B.No: 1'})</strong></div>
+            <div className="col-span-2"><span className="text-slate-400 text-[10px] block">ಸದಸ್ಯರ ಹೆಸರು</span><strong className="text-slate-100">{sh.shareholder_name || sh.name}</strong></div>
+            <div><span className="text-slate-400 text-[10px] block">ಸ್ಥಳ / ತಾಲೂಕು</span><strong className="text-slate-200">{sh.place || sh.village_name}, {sh.taluk || 'ಚಡಚಣ'}</strong></div>
+            <div><span className="text-slate-400 text-[10px] block">ಮೊಬೈಲ್ / ಆಧಾರ್</span><strong className="text-slate-200 font-mono">{sh.mobile || sh.mobile_no || sh.aadhaar_no || '—'}</strong></div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setShowIdConfirmModal(false);
+                openIdDetailsEditor();
+              }}
+              className="flex-1 py-2 px-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              ✎ ತಿದ್ದುಪಡಿ ಮಾಡಿ (Edit Here)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowIdConfirmModal(false);
+                setIdDetailsConfirmed(true);
+                executePrintIdCard();
+              }}
+              className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              ✓ ವಿವರ ಸರಿಯಿದೆ — ಮುದ್ರಿಸಿ
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
   </>
   );
 }
