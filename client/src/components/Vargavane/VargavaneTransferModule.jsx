@@ -351,7 +351,7 @@ export default function VargavaneTransferModule() {
         remarks: adminApproveModal.remarks
       });
       if (res && res.success) {
-        showToast(`ವರ್ಗಾವಣೆ ಮಂಜೂರಾಗಿದೆ! ಶೇರು ಸಂಖ್ಯೆ #${adminApproveModal.transfer.share_no} ಯಶಸ್ವಿಯಾಗಿ ${res.transferee_name} ಅವರ ಹೆಸರಿಗೆ ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗಿದೆ.`);
+        showToast(`ವರ್ಗಾವಣೆ ಮಂಜೂರಾಗಿದೆ! ಶೇರು ಸಂಖ್ಯೆ ${adminApproveModal.transfer.share_no} ಯಶಸ್ವಿಯಾಗಿ ${res.transferee_name} ಅವರ ಹೆಸರಿಗೆ ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗಿದೆ.`);
         setAdminApproveModal({ open: false, transfer: null, remarks: '' });
         loadTransfers();
       } else {
@@ -1055,7 +1055,7 @@ export default function VargavaneTransferModule() {
 
                     {/* 5. Share No */}
                     <td className="py-3 px-3 font-mono font-bold text-sky-400">
-                      #{v.share_no}
+                      {v.share_no}
                     </td>
 
                     {/* 6. Category / 7. No. of Shares */}
@@ -1394,7 +1394,7 @@ export default function VargavaneTransferModule() {
             <div className="bg-amber-950/30 border border-amber-800/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <span>
-                <strong>ಗಮನಿಸಿ:</strong> ಈ ಶೇರು ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸಿದ ತಕ್ಷಣ, ಶೇರು ಸಂಖ್ಯೆ <strong>#{adminApproveModal.transfer.share_no}</strong> ಯಜಮಾನಿಕೆಯು ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಯಲ್ಲಿ ವರ್ಗಾವಣೆ ಮಾಡಿಕೊಳ್ಳುವವರಾದ <strong>{adminApproveModal.transfer.transferee_name || adminApproveModal.transfer.vargavane_madikolluvaru}</strong> ಅವರ ಹೆಸರಿಗೆ ಅಧಿಕೃತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಶಾಶ್ವತ ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗುತ್ತದೆ.
+                <strong>ಗಮನಿಸಿ:</strong> ಈ ಶೇರು ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸಿದ ತಕ್ಷಣ, ಶೇರು ಸಂಖ್ಯೆ <strong>{adminApproveModal.transfer.share_no}</strong> ಯಜಮಾನಿಕೆಯು ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಯಲ್ಲಿ ವರ್ಗಾವಣೆ ಮಾಡಿಕೊಳ್ಳುವವರಾದ <strong>{adminApproveModal.transfer.transferee_name || adminApproveModal.transfer.vargavane_madikolluvaru}</strong> ಅವರ ಹೆಸರಿಗೆ ಅಧಿಕೃತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಶಾಶ್ವತ ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗುತ್ತದೆ.
               </span>
             </div>
 
@@ -1403,7 +1403,7 @@ export default function VargavaneTransferModule() {
               <div className="bg-slate-950/60 border border-slate-800 p-3 rounded-xl space-y-1">
                 <span className="text-[10px] uppercase font-bold text-amber-400 block tracking-wider">ಮೂಲ ಶೇರುದಾರರು (ವರ್ಗಾವಣೆ ಕೊಡುವವರು)</span>
                 <p className="font-semibold text-slate-200">{adminApproveModal.transfer.transferor_name || adminApproveModal.transfer.shareholder_name}</p>
-                <p className="text-slate-400 text-[11px]">ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-sky-400">#{adminApproveModal.transfer.share_no}</strong></p>
+                <p className="text-slate-400 text-[11px]">ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-sky-400">{adminApproveModal.transfer.share_no}</strong></p>
                 <p className="text-slate-400 text-[11px]">ಗ್ರಾಮ: {adminApproveModal.transfer.transferor_place || adminApproveModal.transfer.shareholder_place || '—'}</p>
                 <p className="text-slate-400 text-[11px]">ಮೊಬೈಲ್: {adminApproveModal.transfer.transferor_mobile || '—'}</p>
               </div>

@@ -123,11 +123,11 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
   // Add a share record to selection
   const addRecordToSelection = (record) => {
     if (isShareholderInactive(record)) {
-      showToast(`ಷೇರು #${record.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Already merged and inactive - cannot select)`, 'error');
+      showToast(`ಷೇರು ${record.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Already merged and inactive - cannot select)`, 'error');
       return;
     }
     if (selectedShareRecords.some(r => r.id === record.id)) {
-      showToast(`ಷೇರು #${record.share_no} ಈಗಾಗಲೇ ಆಯ್ಕೆಯಾಗಿದೆ (Already selected)`, 'info');
+      showToast(`ಷೇರು ${record.share_no} ಈಗಾಗಲೇ ಆಯ್ಕೆಯಾಗಿದೆ (Already selected)`, 'info');
       return;
     }
     const updated = [...selectedShareRecords, record];
@@ -137,7 +137,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
     }
     setSearchQuery('');
     setSearchResults([]);
-    showToast(`ಷೇರು #${record.share_no} (${record.shareholder_name}) ಆಯ್ಕೆಗೆ ಸೇರಿಸಲಾಗಿದೆ!`);
+    showToast(`ಷೇರು ${record.share_no} (${record.shareholder_name}) ಆಯ್ಕೆಗೆ ಸೇರಿಸಲಾಗಿದೆ!`);
   };
 
   // Quick add by comma-separated numbers (e.g. "222, 1665")
@@ -160,7 +160,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
         ) || res.data.find(d => String(d.id) === cleanNo) || res.data[0];
 
         if (isShareholderInactive(exact)) {
-          showToast(`ಷೇರು #${exact.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Already merged & inactive)`, 'error');
+          showToast(`ಷೇರು ${exact.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Already merged & inactive)`, 'error');
           continue;
         }
         if (!newRecords.some(r => r.id === exact.id)) {
@@ -298,7 +298,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
       });
 
       if (res && res.success) {
-        showToast(`ಅಭಿನಂದನೆಗಳು! ೨ ಬಾರಿ ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಷೇರುಗಳು #${req.combined_share_no_str} ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ಏಕೀಕೃತಗೊಂಡಿವೆ ಮತ್ತು ವಿವರಗಳನ್ನು ಇತಿಹಾಸದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!`);
+        showToast(`ಅಭಿನಂದನೆಗಳು! ೨ ಬಾರಿ ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಷೇರುಗಳು ${req.combined_share_no_str} ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ಏಕೀಕೃತಗೊಂಡಿವೆ ಮತ್ತು ವಿವರಗಳನ್ನು ಇತಿಹಾಸದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!`);
         setApprovalModal({
           isOpen: false,
           step: 1,
@@ -583,7 +583,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                           key={rec.id}
                           onClick={() => {
                             if (isInactive) {
-                              showToast(`ಷೇರು #${rec.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Merged & Inactive)`, 'error');
+                              showToast(`ಷೇರು ${rec.share_no} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Merged & Inactive)`, 'error');
                               return;
                             }
                             if (!isAlreadySelected) addRecordToSelection(rec);
@@ -595,7 +595,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-amber-400">#{rec.share_no}</span>
+                              <span className="font-mono font-bold text-amber-400">{rec.share_no}</span>
                               <strong className="text-slate-200">{rec.shareholder_name}</strong>
                               {isInactive ? (
                                 <span className="px-1.5 py-0.2 rounded text-[10px] bg-rose-950 text-rose-300 border border-rose-800 font-bold">
@@ -705,7 +705,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-mono font-bold text-sm text-amber-400">
-                                ಷೇರು #{r.share_no}
+                                ಷೇರು {r.share_no}
                               </span>
                               {isPrimary && (
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950 flex items-center gap-1">
@@ -790,7 +790,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                   <div>
                     <span className="text-[10px] text-slate-400 block font-medium">ಏಕೀಕೃತ ಷೇರು ಸಂಖ್ಯೆಗಳು</span>
                     <strong className="text-amber-300 font-mono text-sm">
-                      #{selectedShareRecords.map(r => r.share_no).join(', #')}
+                      {selectedShareRecords.map(r => r.share_no).join(', ')}
                     </strong>
                   </div>
                   <div>
@@ -979,7 +979,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                         <div>
                           <span className="text-[10px] text-slate-400 block font-medium">ವಿಲೀನಗೊಳ್ಳುವ ಷೇರು ಸಂಖ್ಯೆಗಳು</span>
                           <strong className="text-amber-300 font-mono text-sm">
-                            #{req.combined_share_no_str || (req.share_numbers || []).join(', #')}
+                            {req.combined_share_no_str || (req.share_numbers || []).join(', ')}
                           </strong>
                         </div>
                         <div>
@@ -1193,7 +1193,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                       {(c.holdings || c.records || []).map((r, rIdx) => (
                         <div key={rIdx} className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono font-bold text-amber-400 text-xs">ಷೇರು #{r.share_no}</span>
+                            <span className="font-mono font-bold text-amber-400 text-xs">ಷೇರು {r.share_no}</span>
                             <span className="text-[10px] font-mono text-slate-400">{r.book_no || 'B.No: 1'}</span>
                           </div>
                           <div className="flex items-center justify-between text-[11px] text-slate-300">
@@ -1338,7 +1338,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                       <div>
                         <span className="text-[10px] text-slate-400 block">ವಿಲೀನಗೊಳ್ಳುವ ಷೇರುಗಳು</span>
-                        <span className="font-mono font-bold text-amber-300">#{approvalModal.request.combined_share_no_str}</span>
+                        <span className="font-mono font-bold text-amber-300">{approvalModal.request.combined_share_no_str}</span>
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-400 block">ಒಟ್ಟು ಸಂಯೋಜಿತ ಷೇರು</span>
@@ -1372,7 +1372,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                           }`}>
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono font-bold text-amber-400">ಷೇರು #{r.share_no}</span>
+                                <span className="font-mono font-bold text-amber-400">ಷೇರು {r.share_no}</span>
                                 <span className="font-medium text-slate-200">{r.shareholder_name || r.name}</span>
                                 {isPrimary ? (
                                   <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700">
@@ -1441,7 +1441,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800/80">
                         <span className="text-[10px] text-slate-400 block font-medium">ಅಂತಿಮ ಸಂಯೋಜಿತ ಷೇರು ಸಂಖ್ಯೆ</span>
-                        <span className="font-mono font-bold text-sm text-amber-300">#{approvalModal.request.combined_share_no_str}</span>
+                        <span className="font-mono font-bold text-sm text-amber-300">{approvalModal.request.combined_share_no_str}</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800/80">
                         <span className="text-[10px] text-slate-400 block font-medium">ಅಂತಿಮ ಸಂಯೋಜಿತ ಮೊತ್ತ</span>
@@ -1721,7 +1721,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
                         const isPrimary = String(r.share_no) === String(historyModal.request.primary_share_no);
                         return (
                           <tr key={idx} className={isPrimary ? 'bg-emerald-950/10' : ''}>
-                            <td className="p-2 font-mono font-bold text-amber-400">#{r.share_no}</td>
+                            <td className="p-2 font-mono font-bold text-amber-400">{r.share_no}</td>
                             <td className="p-2">
                               {isPrimary ? (
                                 <span className="text-emerald-400 font-semibold text-[11px]">ಮುಖ್ಯ ಖಾತೆ (ಸಕ್ರಿಯ)</span>
@@ -1789,7 +1789,7 @@ export default function MergeSharesModal({ isOpen, onClose, onMergeSuccess, init
 
             <div className="p-4 space-y-3 text-xs">
               <p className="text-slate-300">
-                ನೀವು ಷೇರುಗಳು <strong className="text-amber-400 font-mono">#{rejectModal.request.combined_share_no_str}</strong> ನ ವಿಲೀನ ವಿನಂತಿಯನ್ನು ತಿರಸ್ಕರಿಸಲು ಹೊರಟಿದ್ದೀರಿ.
+                ನೀವು ಷೇರುಗಳು <strong className="text-amber-400 font-mono">{rejectModal.request.combined_share_no_str}</strong> ನ ವಿಲೀನ ವಿನಂತಿಯನ್ನು ತಿರಸ್ಕರಿಸಲು ಹೊರಟಿದ್ದೀರಿ.
               </p>
 
               <div className="space-y-1">

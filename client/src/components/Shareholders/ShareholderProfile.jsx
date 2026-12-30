@@ -76,9 +76,9 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
     try {
       ApiService.logPrintAction({
         documentType: 'ಗುರುತಿನ ಚೀಟಿ (ID Card)',
-        recordId: `#${shareholder?.share_no || shareholder?.share_number || shareholderId}`,
+        recordId: `${shareholder?.share_no || shareholder?.share_number || shareholderId}`,
         shareNo: shareholder?.share_no || shareholder?.share_number,
-        description: `ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಣ: ಶೇರುದಾರ #${shareholder?.share_no || shareholder?.share_number} (${shareholder?.shareholder_name || shareholder?.name}) ಅವರ ಸದಸ್ಯತ್ವ ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
+        description: `ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಣ: ಶೇರುದಾರ ${shareholder?.share_no || shareholder?.share_number} (${shareholder?.shareholder_name || shareholder?.name}) ಅವರ ಸದಸ್ಯತ್ವ ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
       });
     } catch (e) {}
     const cleanup = () => {
@@ -100,10 +100,10 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
     try {
       ApiService.logPrintAction({
         documentType: 'ಶಾಸನಬದ್ಧ ದಾಖಲೆ ಪತ್ರ (Statutory Record Slip)',
-        recordId: `#${shareholder?.share_no || shareholder?.share_number || shareholderId}`,
+        recordId: `${shareholder?.share_no || shareholder?.share_number || shareholderId}`,
         shareNo: shareholder?.share_no || shareholder?.share_number,
         sharesCount: shareholder?.number_of_shares || 1,
-        description: `ಶಾಸನಬದ್ಧ ದಾಖಲೆ ಪತ್ರ ಮುದ್ರಣ: ಶೇರುದಾರ #${shareholder?.share_no || shareholder?.share_number} (${shareholder?.shareholder_name || shareholder?.name}) ಅವರ ಅಧಿಕೃತ ದಾಖಲೆ ಪತ್ರ ಮುದ್ರಿಸಲಾಗಿದೆ.`
+        description: `ಶಾಸನಬದ್ಧ ದಾಖಲೆ ಪತ್ರ ಮುದ್ರಣ: ಶೇರುದಾರ ${shareholder?.share_no || shareholder?.share_number} (${shareholder?.shareholder_name || shareholder?.name}) ಅವರ ಅಧಿಕೃತ ದಾಖಲೆ ಪತ್ರ ಮುದ್ರಿಸಲಾಗಿದೆ.`
       });
     } catch (e) {}
     const cleanup = () => {
@@ -185,11 +185,11 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
             <div className="flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
               <span>
-                <strong>ದ್ವಿತೀಯ ಖಾತೆ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ (Second Account Merged & Disabled):</strong> ಈ ಖಾತೆಯ ಮೊತ್ತ (₹{(sh.original_total_amount || sh.transferred_amount || 2000).toLocaleString()}) ಹಾಗೂ ಷೇರುಗಳನ್ನು ಮುಖ್ಯ ಷೇರು <strong>#{sh.merged_into_share_no || 'Master'}</strong> ಗೆ ಅಧಿಕೃತವಾಗಿ ವರ್ಗಾಯಿಸಲಾಗಿದೆ. ಈ ಖಾತೆಯು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದ್ದು, ಎಲ್ಲೆಡೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Disabled Everywhere).
+                <strong>ದ್ವಿತೀಯ ಖಾತೆ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ (Second Account Merged & Disabled):</strong> ಈ ಖಾತೆಯ ಮೊತ್ತ (₹{(sh.original_total_amount || sh.transferred_amount || 2000).toLocaleString()}) ಹಾಗೂ ಷೇರುಗಳನ್ನು ಮುಖ್ಯ ಷೇರು <strong>{sh.merged_into_share_no || 'Master'}</strong> ಗೆ ಅಧಿಕೃತವಾಗಿ ವರ್ಗಾಯಿಸಲಾಗಿದೆ. ಈ ಖಾತೆಯು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದ್ದು, ಎಲ್ಲೆಡೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Disabled Everywhere).
               </span>
             </div>
             <span className="px-2.5 py-1 rounded bg-rose-900/90 text-rose-200 font-bold text-[10px] whitespace-nowrap border border-rose-700">
-              ಮೊತ್ತ ಪರಿಗಣಿಸಲಾಗುವುದಿಲ್ಲ (Transferred to #{sh.merged_into_share_no || 'Master'})
+              ಮೊತ್ತ ಪರಿಗಣಿಸಲಾಗುವುದಿಲ್ಲ (Transferred to {sh.merged_into_share_no || 'Master'})
             </span>
           </div>
         )}
@@ -456,7 +456,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                   <span className="text-slate-400">No. of Shares:</span>
                   <span className="text-slate-100 font-bold">
                     {isShareholderInactive(sh) ? (
-                      <span className="text-slate-400 line-through">0 Shares (ವರ್ಗಾವಣೆ ➔ #{sh.merged_into_share_no || 'ಮುಖ್ಯ'})</span>
+                      <span className="text-slate-400 line-through">0 Shares (ವರ್ಗಾವಣೆ ➔ {sh.merged_into_share_no || 'ಮುಖ್ಯ'})</span>
                     ) : getShareholderSharesCount(sh) === 0 ? (
                       <span className="text-amber-400 font-bold">0 Shares (ಅಪೂರ್ಣ - ₹1,000 ಬಾಕಿ)</span>
                     ) : (
@@ -479,7 +479,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                       <div className="text-right">
                         <span className="text-slate-500 line-through">₹ 0</span>
                         <div className="text-[10px] text-amber-300 font-sans font-normal">
-                          ಮೂಲ: ₹{(sh.original_total_amount || sh.transferred_amount || 2000).toLocaleString()} ಮುಖ್ಯ ಖಾತೆ #{sh.merged_into_share_no || 'ಮುಖ್ಯ'} ಗೆ ವರ್ಗಾವಣೆಗೊಂಡಿದೆ
+                          ಮೂಲ: ₹{(sh.original_total_amount || sh.transferred_amount || 2000).toLocaleString()} ಮುಖ್ಯ ಖಾತೆ {sh.merged_into_share_no || 'ಮುಖ್ಯ'} ಗೆ ವರ್ಗಾವಣೆಗೊಂಡಿದೆ
                         </div>
                       </div>
                     ) : (
@@ -541,7 +541,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                       {sh.merged_holdings.map((h, hIdx) => (
                         <div key={h.id || hIdx} className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono font-bold text-emerald-400 text-xs">ಶೇರು #{h.share_no}</span>
+                            <span className="font-mono font-bold text-emerald-400 text-xs">ಶೇರು {h.share_no}</span>
                             <span className="text-[11px] font-bold text-slate-300">{h.shares} ಶೇರು</span>
                           </div>
                           <div className="flex items-center justify-between text-[11px] text-slate-400">
@@ -1093,12 +1093,12 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                               )}
                               {evt.details.combined_share_no_str && (
                                 <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-mono font-bold">
-                                  ವಿಲೀನ ಷೇರುಗಳು: #{evt.details.combined_share_no_str}
+                                  ವಿಲೀನ ಷೇರುಗಳು: {evt.details.combined_share_no_str}
                                 </span>
                               )}
                               {evt.details.merged_into_share_no && (
                                 <span className="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-mono font-bold">
-                                  ವಿಲೀನಗೊಂಡ ಮುಖ್ಯ ಖಾತೆ: #{evt.details.merged_into_share_no}
+                                  ವಿಲೀನಗೊಂಡ ಮುಖ್ಯ ಖಾತೆ: {evt.details.merged_into_share_no}
                                 </span>
                               )}
                               {evt.details.deceased_holder && (
@@ -1220,7 +1220,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                                           <div>
                                             <div className="flex items-center gap-1.5">
                                               <span className="font-mono font-bold text-amber-400 text-sm">
-                                                #{mRec.share_no}
+                                                {mRec.share_no}
                                               </span>
                                               <strong className="text-slate-100 text-xs font-bold">
                                                 {mRec.shareholder_name || mRec.name}
@@ -1413,7 +1413,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
             <div className="mb-3">
               <div className="bg-emerald-900 text-white text-[10.5px] font-bold px-2.5 py-1 rounded-t flex items-center justify-between">
                 <span>1. ಸದಸ್ಯರ ಹಾಗೂ ಷೇರು ಪ್ರಮಾಣ ಪತ್ರ ವಿವರ (Member & Share Certificate Identification)</span>
-                <span className="font-mono text-amber-300">ಷೇರು ನಂ: #{sh.share_no || sh.share_number}</span>
+                <span className="font-mono text-amber-300">ಷೇರು ನಂ: {sh.share_no || sh.share_number}</span>
               </div>
               <div className="flex border border-slate-300 bg-white">
                 {/* Left: Shareholder Details Table */}
@@ -1503,7 +1503,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                   <strong className="text-amber-900">ಸಂಯೋಜಿತ ಶೇರುಗಳ ವಿವರ (Merged Certificates): </strong>
                   {sh.merged_holdings.map((h, i) => (
                     <span key={i} className="inline-block mr-3">
-                      ಶೇರು #{h.share_no} ({h.shares} ಶೇರು, ₹ {Number(h.amount || 0).toLocaleString()}, ರಶೀದಿ: #{h.receipt_no})
+                      ಶೇರು {h.share_no} ({h.shares} ಶೇರು, ₹ {Number(h.amount || 0).toLocaleString()}, ರಶೀದಿ: #{h.receipt_no})
                     </span>
                   ))}
                 </div>

@@ -1517,7 +1517,7 @@ export default function ShareholderForm({ initialData, onClose, onSaveSuccess })
                       <span>ನೊಂದಣಿ ದಿನಾಂಕ: <strong className="text-white">{initialData.reg_date || '10/Aug/1982'}</strong></span>
                       <span>ಬುಕ್ ಸಂಖ್ಯೆ: <strong className="text-sky-400 font-mono">{initialData.book_no || 'B.No: 1'}</strong></span>
                       <span>ಠರಾವು ಸಂಖ್ಯೆ: <strong className="text-white font-mono">{initialData.tharava_no || 'TR-01/1982'}</strong></span>
-                      <span>ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">#{initialData.share_no}</strong></span>
+                      <span>ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">{initialData.share_no}</strong></span>
                     </div>
                     <span className="text-slate-500 text-[10px] mt-0.5">
                       ಈ ಶೇರುದಾರರಿಗೆ ಯಾವುದೇ ಹಿಂದಿನ ತಿದ್ದುಪಡಿಗಳಿಲ್ಲ. ಪ್ರಸ್ತುತ ನಮೂನೆಯಲ್ಲಿ ಅಗತ್ಯ ತಿದ್ದುಪಡಿಗಳನ್ನು ಮಾಡಿ ಉಳಿಸಿದಾಗ, ಮೊದಲ ತಿದ್ದುಪಡಿ ದಾಖಲೆಯಾಗಿ ಅಧಿಕೃತವಾಗಿ ಉಳಿಯುತ್ತದೆ.

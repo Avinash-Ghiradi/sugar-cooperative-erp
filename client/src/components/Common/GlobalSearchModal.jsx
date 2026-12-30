@@ -229,7 +229,7 @@ export default function GlobalSearchModal({ isOpen, onClose, onSelectShareholder
                           {sh.shareholder_name || sh.name}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800 shrink-0">
-                          #{sh.share_no || sh.share_number}
+                          {sh.share_no || sh.share_number}
                         </span>
                         {isInactive && (
                           <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-950 text-rose-300 border border-rose-800 shrink-0">

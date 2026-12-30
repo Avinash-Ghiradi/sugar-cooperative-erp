@@ -338,7 +338,7 @@ export default function VarasaTransferModule() {
         remarks: adminApproveModal.remarks
       });
       if (res && res.success) {
-        showToast(`ವಾರಸು ವರ್ಗಾವಣೆ ಮಂಜೂರಾಗಿದೆ! ಶೇರು ಸಂಖ್ಯೆ #${adminApproveModal.transfer.share_no} ಯಶಸ್ವಿಯಾಗಿ ${res.heir_name} ಅವರ ಹೆಸರಿಗೆ ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗಿದೆ.`);
+        showToast(`ವಾರಸು ವರ್ಗಾವಣೆ ಮಂಜೂರಾಗಿದೆ! ಶೇರು ಸಂಖ್ಯೆ ${adminApproveModal.transfer.share_no} ಯಶಸ್ವಿಯಾಗಿ ${res.heir_name} ಅವರ ಹೆಸರಿಗೆ ಮಾಸ್ಟರ್ ಪಟ್ಟಿಯಲ್ಲಿ ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗಿದೆ.`);
         setAdminApproveModal({ open: false, transfer: null, remarks: '' });
         loadTransfers();
       } else {
@@ -1051,7 +1051,7 @@ export default function VarasaTransferModule() {
 
                     {/* 5. Share No */}
                     <td className="py-3 px-3 font-mono font-bold text-emerald-400">
-                      #{v.share_no || v.existing_share_number}
+                      {v.share_no || v.existing_share_number}
                     </td>
 
                     {/* 6. Category / 7. No. of Shares */}
@@ -1390,7 +1390,7 @@ export default function VarasaTransferModule() {
             <div className="bg-amber-950/30 border border-amber-800/40 rounded-xl p-3 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <span>
-                <strong>ಗಮನಿಸಿ:</strong> ಈ ವಾರಸು ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸಿದ ತಕ್ಷಣ, ಶೇರು ಸಂಖ್ಯೆ <strong>#{adminApproveModal.transfer.share_no}</strong> ಯಜಮಾನಿಕೆಯು ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಯಲ್ಲಿ ವಾರಸುದಾರರಾದ <strong>{adminApproveModal.transfer.varasa_member || adminApproveModal.transfer.heir_name}</strong> ಅವರ ಹೆಸರಿಗೆ ಅಧಿಕೃತವಾಗಿ ಬದಲಾಗುತ್ತದೆ ಮತ್ತು ಶಾಶ್ವತ ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗುತ್ತದೆ.
+                <strong>ಗಮನಿಸಿ:</strong> ಈ ವಾರಸು ವರ್ಗಾವಣೆಯನ್ನು ಅನುಮೋದಿಸಿದ ತಕ್ಷಣ, ಶೇರು ಸಂಖ್ಯೆ <strong>{adminApproveModal.transfer.share_no}</strong> ಯಜಮಾನಿಕೆಯು ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಯಲ್ಲಿ ವಾರಸುದಾರರಾದ <strong>{adminApproveModal.transfer.varasa_member || adminApproveModal.transfer.heir_name}</strong> ಅವರ ಹೆಸರಿಗೆ ಅಧಿಕೃತವಾಗಿ ಬದಲಾಗುತ್ತದೆ ಮತ್ತು ಶಾಶ್ವತ ಆಡಿಟ್ ಇತಿಹಾಸ ದಾಖಲಾಗುತ್ತದೆ.
               </span>
             </div>
 
@@ -1399,7 +1399,7 @@ export default function VarasaTransferModule() {
               <div className="bg-slate-950/60 border border-slate-800 p-3 rounded-xl space-y-1">
                 <span className="text-[10px] uppercase font-bold text-rose-400 block tracking-wider">ಮೂಲ ಶೇರುದಾರರು (ನಿಧನ)</span>
                 <p className="font-semibold text-slate-200">{adminApproveModal.transfer.shareholder_name || adminApproveModal.transfer.existing_shareholder_name}</p>
-                <p className="text-slate-400 text-[11px]">ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400">#{adminApproveModal.transfer.share_no}</strong></p>
+                <p className="text-slate-400 text-[11px]">ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400">{adminApproveModal.transfer.share_no}</strong></p>
                 <p className="text-slate-400 text-[11px]">ಗ್ರಾಮ: {adminApproveModal.transfer.shareholder_place || '—'}</p>
                 <p className="text-slate-400 text-[11px]">ನಿಧನ ದಿನಾಂಕ: {adminApproveModal.transfer.dod || '—'}</p>
               </div>

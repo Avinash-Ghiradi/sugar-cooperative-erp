@@ -298,7 +298,7 @@ export default function NewShareholderModal({ isOpen, onClose, onSuccess, editRe
         });
 
         if (res && res.success) {
-          showToast(`ಶೇರು ನಂ. #${res.share_no} ಯಶಸ್ವಿಯಾಗಿ ಕಾರ್ಖಾನೆಯ ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗಿದೆ!`);
+          showToast(`ಶೇರು ನಂ. ${res.share_no} ಯಶಸ್ವಿಯಾಗಿ ಕಾರ್ಖಾನೆಯ ಮಾಸ್ಟರ್ ಶೇರುದಾರರ ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗಿದೆ!`);
           onSuccess();
           onClose();
         } else {

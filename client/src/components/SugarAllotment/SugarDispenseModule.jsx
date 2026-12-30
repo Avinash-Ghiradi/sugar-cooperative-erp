@@ -709,12 +709,12 @@ export default function SugarDispenseModule() {
       setIsAlreadyAllotted(true);
       setExistingAllotmentRecord(existing);
       playChime('warning');
-      showToast(`ಎಚ್ಚರಿಕೆ: ಶೇರುದಾರ #${holder.share_no} ರವರಿಗೆ ಈಗಾಗಲೇ ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ!`, 'warning');
+      showToast(`ಎಚ್ಚರಿಕೆ: ಶೇರುದಾರ ${holder.share_no} ರವರಿಗೆ ಈಗಾಗಲೇ ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ!`, 'warning');
     } else {
       setIsAlreadyAllotted(false);
       setExistingAllotmentRecord(null);
       playChime('success');
-      showToast(`ಶೇರುದಾರ #${holder.share_no} (${holderDisplayName}) ಲೋಡ್ ಆಗಿದೆ!`, 'success');
+      showToast(`ಶೇರುದಾರ ${holder.share_no} (${holderDisplayName}) ಲೋಡ್ ಆಗಿದೆ!`, 'success');
     }
   }, [allAllotments, settings, showToast]);
 
@@ -1007,7 +1007,7 @@ export default function SugarDispenseModule() {
 
     if (isAlreadyAllotted) {
       const confirmDup = window.confirm(
-        `ಎಚ್ಚರಿಕೆ: ಶೇರುದಾರ #${selectedShareholder.share_no} ರವರಿಗೆ ಈಗಾಗಲೇ ಪ್ರಸಕ್ತ ಸಾಲಿನ ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ!\n\nಖಂಡಿತವಾಗಿಯೂ ಮತ್ತೊಮ್ಮೆ ಹೆಚ್ಚುವರಿ ಸಕ್ಕರೆ ವಿತರಿಸಲು ಬಯಸುವಿರಾ?`
+        `ಎಚ್ಚರಿಕೆ: ಶೇರುದಾರ ${selectedShareholder.share_no} ರವರಿಗೆ ಈಗಾಗಲೇ ಪ್ರಸಕ್ತ ಸಾಲಿನ ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ!\n\nಖಂಡಿತವಾಗಿಯೂ ಮತ್ತೊಮ್ಮೆ ಹೆಚ್ಚುವರಿ ಸಕ್ಕರೆ ವಿತರಿಸಲು ಬಯಸುವಿರಾ?`
       );
       if (!confirmDup) return;
     }
@@ -1573,7 +1573,7 @@ export default function SugarDispenseModule() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-400">
-                          ಷೇರು ನಂ #{selectedShareholder.share_no}
+                          ಷೇರು ನಂ {selectedShareholder.share_no}
                         </span>
                         <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
                           {selectedShareholder.schedule_cast || selectedShareholder.category || 'ಅ - ವರ್ಗ'}
@@ -1888,7 +1888,7 @@ export default function SugarDispenseModule() {
                     <tr key={item.id || idx} className="hover:bg-slate-800/50 transition-colors">
                       <td className="px-3 py-2 text-center text-slate-400 font-mono">{idx + 1}</td>
                       <td className="px-3 py-2 font-mono text-emerald-400 font-bold">{item.receipt_no || '-'}</td>
-                      <td className="px-3 py-2 text-center font-mono font-bold text-white">#{item.share_no}</td>
+                      <td className="px-3 py-2 text-center font-mono font-bold text-white">{item.share_no}</td>
                       <td className="px-3 py-2 font-bold text-white">{item.shareholder_name || item.name}</td>
                       <td className="px-3 py-2 text-slate-400">{item.village || '-'}</td>
                       <td className="px-3 py-2 text-center font-mono font-bold text-teal-300">
@@ -2007,7 +2007,7 @@ export default function SugarDispenseModule() {
                       <td className="px-3 py-2 text-center text-slate-400 font-mono">{idx + 1}</td>
                       <td className="px-3 py-2 text-slate-400">{item.allotment_date || item.date || '-'}</td>
                       <td className="px-3 py-2 font-mono text-emerald-400 font-bold">{item.receipt_no || '-'}</td>
-                      <td className="px-3 py-2 text-center font-mono font-bold text-white">#{item.share_no}</td>
+                      <td className="px-3 py-2 text-center font-mono font-bold text-white">{item.share_no}</td>
                       <td className="px-3 py-2 font-bold text-white">{item.shareholder_name || item.name}</td>
                       <td className="px-3 py-2 text-slate-400">{item.village || '-'}</td>
                       <td className="px-3 py-2 text-center font-mono font-bold text-teal-300">
@@ -2055,7 +2055,7 @@ export default function SugarDispenseModule() {
                 ಸಕ್ಕರೆ ವಿತರಣೆ ಮತ್ತು ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದೆ!
               </h3>
               <p className="text-xs text-slate-400 mt-1">
-                ಶೇರುದಾರ #{lastSavedRecord.share_no} ({lastSavedRecord.shareholder_name}) ರವರಿಗೆ {lastSavedRecord.sugar_allotted_kg} ಕೆಜಿ ಸಕ್ಕರೆ ವಿತರಿಸಿ ₹{lastSavedRecord.total_amount} ಪಾವತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.
+                ಶೇರುದಾರ {lastSavedRecord.share_no} ({lastSavedRecord.shareholder_name}) ರವರಿಗೆ {lastSavedRecord.sugar_allotted_kg} ಕೆಜಿ ಸಕ್ಕರೆ ವಿತರಿಸಿ ₹{lastSavedRecord.total_amount} ಪಾವತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.
               </p>
             </div>
 

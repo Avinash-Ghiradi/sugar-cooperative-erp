@@ -2758,7 +2758,7 @@ export const ApiService = {
           date: m.approved_at || m.step2_confirmed_at || m.request_date || '—',
           type: 'MERGE_REQUEST_APPROVED_DOUBLE_CONFIRMED',
           title: 'ಷೇರುಗಳ ಅಧಿಕೃತ ವಿಲೀನ ಮತ್ತು ಅಡ್ಮಿನ್ ಮಂಜೂರಾತಿ (೨-ಹಂತದ ಪರಿಶೀಲನೆ)',
-          description: `ವಿಲೀನ ದಿನಾಂಕ #${m.request_id || m.id}: ಷೇರು ಸಂಖ್ಯೆಗಳು #${m.combined_share_no_str || (m.share_numbers || []).join(', #')} ಅನ್ನು ೨ ಬಾರಿ ಪರಿಶೀಲಿಸಿ (Double-Confirmed: 2/2) ಅಧಿಕೃತವಾಗಿ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಒಟ್ಟು ${m.combined_shares} ಷೇರುಗಳು, ₹${Number(m.combined_total_amount || 4000).toLocaleString()}. ಉಳಿಯುವ ಮುಖ್ಯ ಖಾತೆ: #${m.primary_share_no}. ಅಡ್ಮಿನ್ ಷರಾ: "${m.approval_remarks || 'ಅಡ್ಮಿನ್ ಅಧಿಕೃತ ಅನುಮೋದನೆ ನೀಡಿ ಮಾಸ್ಟರ್ ಶಾಸನಬದ್ಧ ಶೀಟ್‌ಗೆ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ.'}"`,
+          description: `ವಿಲೀನ ದಿನಾಂಕ #${m.request_id || m.id}: ಷೇರು ಸಂಖ್ಯೆಗಳು ${m.combined_share_no_str || (m.share_numbers || []).join(', ')} ಅನ್ನು ೨ ಬಾರಿ ಪರಿಶೀಲಿಸಿ (Double-Confirmed: 2/2) ಅಧಿಕೃತವಾಗಿ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಒಟ್ಟು ${m.combined_shares} ಷೇರುಗಳು, ₹${Number(m.combined_total_amount || 4000).toLocaleString()}. ಉಳಿಯುವ ಮುಖ್ಯ ಖಾತೆ: ${m.primary_share_no}. ಅಡ್ಮಿನ್ ಷರಾ: "${m.approval_remarks || 'ಅಡ್ಮಿನ್ ಅಧಿಕೃತ ಅನುಮೋದನೆ ನೀಡಿ ಮಾಸ್ಟರ್ ಶಾಸನಬದ್ಧ ಶೀಟ್‌ಗೆ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ.'}"`,
           performed_by: `${m.approved_by || 'Admin'} (ಅಧಿಕೃತ ಅಡ್ಮಿನ್)`,
           details: {
             request_id: m.request_id || m.id,
@@ -2782,7 +2782,7 @@ export const ApiService = {
           date: m.request_date || '—',
           type: 'MERGE_REQUEST_PENDING',
           title: 'ವಿಲೀನ ವಿನಂತಿ - ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ ಬಾಕಿ (Pending Admin Approval)',
-          description: `ಷೇರುಗಳು #${m.combined_share_no_str || (m.share_numbers || []).join(', #')} (ಒಟ್ಟು ${m.combined_shares} ಷೇರುಗಳು, ₹${Number(m.combined_total_amount || 4000).toLocaleString()}) ವಿಲೀನಗೊಳಿಸಲು ವಿನಂತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ. ೨-ಹಂತದ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ ಬಾಕಿ ಉಳಿದಿದೆ.`,
+          description: `ಷೇರುಗಳು ${m.combined_share_no_str || (m.share_numbers || []).join(', ')} (ಒಟ್ಟು ${m.combined_shares} ಷೇರುಗಳು, ₹${Number(m.combined_total_amount || 4000).toLocaleString()}) ವಿಲೀನಗೊಳಿಸಲು ವಿನಂತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ. ೨-ಹಂತದ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ ಬಾಕಿ ಉಳಿದಿದೆ.`,
           performed_by: `${m.requested_by || 'Operator'} (ಸಲ್ಲಿಕೆ)`,
           details: {
             request_id: m.request_id || m.id,
@@ -2850,7 +2850,7 @@ export const ApiService = {
         date: sh.merged_holdings?.[1]?.receipt_date || sh.reg_date || '—',
         type: 'MERGE_SHARES',
         title: 'ಬಹು-ಷೇರುಗಳು ಮತ್ತು ಮೊತ್ತಗಳ ಅಧಿಕೃತ ಏಕೀಕರಣ (Combined Shareholdings)',
-        description: `ಶೇರುದಾರರ ಹೆಸರಿನಲ್ಲಿದ್ದ ${sh.merged_holdings?.length || 2} ಪ್ರತ್ಯೇಕ ಷೇರು ಸರ್ಟಿಫಿಕೇಟ್‌ಗಳು (#${allShareNos.join(', #')}) ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${sh.number_of_shares || 2} ಷೇರುಗಳು, ₹${Number(sh.total_amount || 4000).toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
+        description: `ಶೇರುದಾರರ ಹೆಸರಿನಲ್ಲಿದ್ದ ${sh.merged_holdings?.length || 2} ಪ್ರತ್ಯೇಕ ಷೇರು ಸರ್ಟಿಫಿಕೇಟ್‌ಗಳು (${allShareNos.join(', ')}) ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${sh.number_of_shares || 2} ಷೇರುಗಳು, ₹${Number(sh.total_amount || 4000).toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
         performed_by: 'Admin (System Administrator)',
         details: {
           merged_certificates: allShareNos,
@@ -3402,10 +3402,10 @@ const newSh = {
         role: 'Admin',
         module: 'Shareholders (ಷೇರುದಾರರ ವಿವರಗಳು)',
         action: 'NEW_SHAREHOLDER_ENROLLED',
-        record_id: `#${newSh.share_no}`,
+        record_id: `${newSh.share_no}`,
         share_no: newSh.share_no,
         shares_count: newSh.number_of_shares || 1,
-        description: `ಹೊಸ ಶೇರುದಾರ ನೋಂದಣಿ: ಶೇರುದಾರ #${newSh.share_no} (${newSh.shareholder_name}) ಅವರ ಹೊಸ ಖಾತೆ ಸೃಷ್ಟಿಸಲಾಗಿದೆ. ಷೇರುಗಳು: ${newSh.number_of_shares || 1} ಷೇರುಗಳು, ಒಟ್ಟು ಮೊತ್ತ: ₹${Number(newSh.total_amount || 0).toLocaleString()}, ಗ್ರಾಮ: ${newSh.place || '—'}.`,
+        description: `ಹೊಸ ಶೇರುದಾರ ನೋಂದಣಿ: ಶೇರುದಾರ ${newSh.share_no} (${newSh.shareholder_name}) ಅವರ ಹೊಸ ಖಾತೆ ಸೃಷ್ಟಿಸಲಾಗಿದೆ. ಷೇರುಗಳು: ${newSh.number_of_shares || 1} ಷೇರುಗಳು, ಒಟ್ಟು ಮೊತ್ತ: ₹${Number(newSh.total_amount || 0).toLocaleString()}, ಗ್ರಾಮ: ${newSh.place || '—'}.`,
         details: newSh
       });
     } catch (e) {}
@@ -3621,10 +3621,10 @@ const newSh = {
         role: 'Admin',
         module: 'Shareholders (ಷೇರುದಾರರ ವಿವರಗಳು)',
         action: 'SHAREHOLDER_UPDATE',
-        record_id: `#${updated.share_no}`,
+        record_id: `${updated.share_no}`,
         share_no: updated.share_no,
         target_id: updated.id,
-        description: `ಶೇರುದಾರ #${updated.share_no} (${updated.shareholder_name}) ತಿದ್ದುಪಡಿ [${summaryDiff}${changes.length > 3 ? ` +${changes.length - 3} ಇತರೆ` : ''}]. ಷರಾ: "${(data.history_notes || '').trim() || 'ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ'}"`,
+        description: `ಶೇರುದಾರ ${updated.share_no} (${updated.shareholder_name}) ತಿದ್ದುಪಡಿ [${summaryDiff}${changes.length > 3 ? ` +${changes.length - 3} ಇತರೆ` : ''}]. ಷರಾ: "${(data.history_notes || '').trim() || 'ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ'}"`,
         changesCount: changes.length,
         details: {
           changes,
@@ -3845,7 +3845,7 @@ const newSh = {
     if (sh && isShareholderInactive(sh)) {
       return {
         success: false,
-        message: `ಈ ಷೇರುದಾರರ ಖಾತೆಯು (#${sh.share_no}) ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಯಾವುದೇ ಹಣಕಾಸು ವ್ಯವಹಾರ ನಡೆಸಲು ಸಾಧ್ಯವಿಲ್ಲ.`
+        message: `ಈ ಷೇರುದಾರರ ಖಾತೆಯು (${sh.share_no}) ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಯಾವುದೇ ಹಣಕಾಸು ವ್ಯವಹಾರ ನಡೆಸಲು ಸಾಧ್ಯವಿಲ್ಲ.`
       };
     }
     const newTx = {
@@ -3970,9 +3970,9 @@ const newSh = {
         role: 'Sugar Operator',
         module: 'Sugar Allotment (ಸಕ್ಕರೆ ಹಂಚಿಕೆ)',
         action: 'SUGAR_ALLOTMENT_ISSUED',
-        record_id: `#${newSa.share_number || newSa.share_no}`,
+        record_id: `${newSa.share_number || newSa.share_no}`,
         share_no: newSa.share_number || newSa.share_no,
-        description: `ಸಕ್ಕರೆ ಹಂಚಿಕೆ: ಶೇರುದಾರ #${newSa.share_number || newSa.share_no} (${newSa.shareholder_name}) ಅವರಿಗೆ ${newSa.issued_quantity_kg} ಕೆ.ಜಿ. ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ. ರಶೀದಿ ನಂ: #${newSa.receipt_no || '—'}`,
+        description: `ಸಕ್ಕರೆ ಹಂಚಿಕೆ: ಶೇರುದಾರ ${newSa.share_number || newSa.share_no} (${newSa.shareholder_name}) ಅವರಿಗೆ ${newSa.issued_quantity_kg} ಕೆ.ಜಿ. ಸಕ್ಕರೆ ವಿತರಿಸಲಾಗಿದೆ. ರಶೀದಿ ನಂ: #${newSa.receipt_no || '—'}`,
         details: newSa
       });
     } catch (e) {}
@@ -5695,7 +5695,7 @@ const newSh = {
         performed_by: adminUser || 'System Administrator (Admin)',
         type: 'VARASA_TRANSFER',
         title: 'ವಾರಸುದಾರರ ವರ್ಗಾವಣೆ ಮಂಜೂರಾತಿ (Varasa Legal-Heir Transfer Approved)',
-        description: `ಮೂಲ ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${prevHolderName} ಅವರ ನಿಧನದ ನಂತರ (ಮರಣ ದಿನಾಂಕ: ${item.dod || '—'}), ಅವರ ಕಾನೂನುಬದ್ಧ ವಾರಸುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${newHeirName} (${item.heir_relationship || 'ವಾರಸುದಾರರು'}) ಅವರ ಹೆಸರಿಗೆ ಶೇರು ಸಂಖ್ಯೆ #${sh.share_no || targetShareNo} ರ ${item.no_of_shares || sh.number_of_shares || 1} ಶೇರುಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ವರ್ಗಾವಣೆ ಮಾಡಲಾಗಿದೆ. ಶುಲ್ಕ: ₹${item.fees || 570}, ರಶೀದಿ ನಂ: ${item.receipt_no || '—'}.`,
+        description: `ಮೂಲ ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${prevHolderName} ಅವರ ನಿಧನದ ನಂತರ (ಮರಣ ದಿನಾಂಕ: ${item.dod || '—'}), ಅವರ ಕಾನೂನುಬದ್ಧ ವಾರಸುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${newHeirName} (${item.heir_relationship || 'ವಾರಸುದಾರರು'}) ಅವರ ಹೆಸರಿಗೆ ಶೇರು ಸಂಖ್ಯೆ ${sh.share_no || targetShareNo} ರ ${item.no_of_shares || sh.number_of_shares || 1} ಶೇರುಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ವರ್ಗಾವಣೆ ಮಾಡಲಾಗಿದೆ. ಶುಲ್ಕ: ₹${item.fees || 570}, ರಶೀದಿ ನಂ: ${item.receipt_no || '—'}.`,
         details: {
           transfer_id: item.transfer_id,
           share_no: sh.share_no || targetShareNo,
@@ -5830,7 +5830,7 @@ const newSh = {
         role: 'Admin',
         module: 'Varasa Legal-Heir (ವಾರಸು)',
         action: 'VARASA_TRANSFER_APPROVED',
-        record_id: `#${targetShareNo || item.share_no}`,
+        record_id: `${targetShareNo || item.share_no}`,
         share_no: targetShareNo || item.share_no,
         shares_count: parseInt(item.no_of_shares) || 1,
         description: `ವಾರಸು ವರ್ಗಾವಣೆ ಮಂಜೂರಾತಿ: ಮೂಲ ಶೇರುದಾರರು: ${prevHolderName} ➔ ವಾರಸುದಾರರು: ${newHeirName} (${item.heir_relationship || 'ವಾರಸುದಾರರು'}). ಷೇರುಗಳು: ${parseInt(item.no_of_shares) || 1} ಷೇರುಗಳು. ರಶೀದಿ ನಂ: #${item.receipt_no || '—'}, ಶುಲ್ಕ: ₹${item.fees || 570}, ಠರಾವು ನಂ: ${item.tharava_no || '—'}`,
@@ -5884,7 +5884,7 @@ const newSh = {
         performed_by: adminUser || 'System Administrator (Admin)',
         type: 'VARGAVANE_TRANSFER',
         title: 'ನೇರ ಶೇರು ವರ್ಗಾವಣೆ ಮಂಜೂರಾತಿ (Vargavane Transfer Approved)',
-        description: `ಮೂಲ ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${prevHolderName} ಅವರಿಂದ ಅವರ ${item.transferee_relationship || 'ಸಂಬಂಧ'} ಆದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${newTransfereeName} ಅವರ ಹೆಸರಿಗೆ ಶೇರು ಸಂಖ್ಯೆ #${sh.share_no || targetShareNo} ರ ${item.no_of_shares || sh.number_of_shares || 1} ಶೇರುಗಳನ್ನು Admin ಅನುಮೋದನೆ ಮೇರೆಗೆ ವರ್ಗಾವಣೆ ಮಾಡಲಾಗಿದೆ. ರಶೀದಿ ನಂ: ${item.receipt_no || '—'}, ಶುಲ್ಕ: ₹${item.fees || 570}.`,
+        description: `ಮೂಲ ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${prevHolderName} ಅವರಿಂದ ಅವರ ${item.transferee_relationship || 'ಸಂಬಂಧ'} ಆದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${newTransfereeName} ಅವರ ಹೆಸರಿಗೆ ಶೇರು ಸಂಖ್ಯೆ ${sh.share_no || targetShareNo} ರ ${item.no_of_shares || sh.number_of_shares || 1} ಶೇರುಗಳನ್ನು Admin ಅನುಮೋದನೆ ಮೇರೆಗೆ ವರ್ಗಾವಣೆ ಮಾಡಲಾಗಿದೆ. ರಶೀದಿ ನಂ: ${item.receipt_no || '—'}, ಶುಲ್ಕ: ₹${item.fees || 570}.`,
         details: {
           transfer_id: item.transfer_id,
           share_no: sh.share_no || targetShareNo,
@@ -6018,7 +6018,7 @@ const newSh = {
         role: 'Admin',
         module: 'Vargavane Transfer (ವರ್ಗಾವಣೆ)',
         action: 'VARGAVANE_TRANSFER_APPROVED',
-        record_id: `#${targetShareNo || item.share_no}`,
+        record_id: `${targetShareNo || item.share_no}`,
         share_no: targetShareNo || item.share_no,
         shares_count: parseInt(item.no_of_shares) || 1,
         description: `ನೇರ ಶೇರು ವರ್ಗಾವಣೆ ಮಂಜೂರಾತಿ: ವರ್ಗಾವಣೆದಾರರು: ${prevHolderName} ➔ ವರ್ಗಾವಣೆ ಮಾಡಿಕೊಳ್ಳುವವರು: ${newTransfereeName}. ಷೇರುಗಳು: ${parseInt(item.no_of_shares) || 1} ಷೇರುಗಳು. ರಶೀದಿ ನಂ: #${item.receipt_no || '—'}, ಶುಲ್ಕ: ₹${item.transfer_fee || 570}, ಠರಾವು ನಂ: ${item.tharava_no || '—'}`,
@@ -7300,9 +7300,9 @@ const newSh = {
         role: 'Admin',
         module: 'Password Manager (ಪಾಸ್‌ವರ್ಡ್ ನಿರ್ವಾಹಕ)',
         action: 'ADMIN_PASSWORD_RESET',
-        record_id: `#${shKey}`,
+        record_id: `${shKey}`,
         share_no: shKey,
-        description: `ನಿರ್ವಾಹಕರು (${adminUser}) ಷೇರುದಾರ #${shKey} (${shName}) ಅವರ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ${isDefault ? "ಡೀಫಾಲ್ಟ್ 'Shares123'" : "'" + cleanPass + "'"} ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಮರುಹೊಂದಿಸಿದ್ದಾರೆ.`
+        description: `ನಿರ್ವಾಹಕರು (${adminUser}) ಷೇರುದಾರ ${shKey} (${shName}) ಅವರ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ${isDefault ? "ಡೀಫಾಲ್ಟ್ 'Shares123'" : "'" + cleanPass + "'"} ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಮರುಹೊಂದಿಸಿದ್ದಾರೆ.`
       };
       mockAuditLogs.unshift(auditEntry);
       if (mockAuditLogs.length > 500) mockAuditLogs.pop();
@@ -7316,7 +7316,7 @@ const newSh = {
         mobile: sh ? (sh.mobile_no || sh.mobile) : mobKey,
         newPassword: cleanPass,
         isDefault,
-        message: `ಷೇರುದಾರ #${shKey} (${shName}) ಅವರ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ${isDefault ? "ಡೀಫಾಲ್ಟ್ 'Shares123'" : "'" + cleanPass + "'"} ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ!`
+        message: `ಷೇರುದಾರ ${shKey} (${shName}) ಅವರ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ${isDefault ? "ಡೀಫಾಲ್ಟ್ 'Shares123'" : "'" + cleanPass + "'"} ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ!`
       };
     }
 
@@ -7551,7 +7551,7 @@ const newSh = {
       role: entry.role || 'Admin',
       module: entry.module || 'System',
       action: entry.action || entry.type || 'SYSTEM_ACTION',
-      record_id: entry.record_id || (entry.share_no ? `#${entry.share_no}` : (entry.target_id ? `#${entry.target_id}` : '—')),
+      record_id: entry.record_id || (entry.share_no ? `${entry.share_no}` : (entry.target_id ? `#${entry.target_id}` : '—')),
       share_no: entry.share_no || null,
       shares_count: cleanSharesCount,
       target_id: entry.target_id || null,
@@ -7581,7 +7581,7 @@ const newSh = {
     await ensureDBReady();
     const now = new Date();
     const op = operator || 'Admin';
-    const cleanRecord = recordId || (shareNo ? `#${shareNo}` : 'REPORT');
+    const cleanRecord = recordId || (shareNo ? `${shareNo}` : 'REPORT');
     const cleanShares = sharesCount !== null && sharesCount !== undefined ? Number(sharesCount) : null;
     const desc = description || `ಮುದ್ರಣ ದಾಖಲೆ: ${documentType || 'ಅಧಿಕೃತ ದಾಖಲೆ'} (${cleanRecord}) ಮುದ್ರಿಸಲಾಗಿದೆ.${cleanShares ? ` [${cleanShares} ಷೇರುಗಳು]` : ''}`;
 
@@ -7631,10 +7631,10 @@ const newSh = {
               role: 'Admin',
               module: 'Shareholders (ಷೇರುದಾರರ ವಿವರಗಳು)',
               action: 'SHAREHOLDER_UPDATE',
-              record_id: `#${s.share_no}`,
+              record_id: `${s.share_no}`,
               share_no: s.share_no,
               shares_count: s.number_of_shares || 1,
-              description: `ಶೇರುದಾರ #${s.share_no} (${s.shareholder_name || s.name}) ದಾಖಲೆ ತಿದ್ದುಪಡಿ. ಷರಾ: "${r.notes || 'ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ'}"`,
+              description: `ಶೇರುದಾರ ${s.share_no} (${s.shareholder_name || s.name}) ದಾಖಲೆ ತಿದ್ದುಪಡಿ. ಷರಾ: "${r.notes || 'ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ'}"`,
               details: r
             });
           }
@@ -7881,7 +7881,7 @@ const newSh = {
       }
     });
 
-    primary.notes = `ಬಹು-ಶೇರುಗಳ ಮತ್ತು ಮೊತ್ತಗಳ ವಿಲೀನ: ಶೇರು ಸಂಖ್ಯೆ #${shareNos.join(', #')} ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಒಟ್ಟು ${combinedShares} ಶೇರುಗಳು (₹${combinedTotalAmt.toLocaleString()}) ಏಕೀಕರಿಸಲಾಗಿದೆ.`;
+    primary.notes = `ಬಹು-ಶೇರುಗಳ ಮತ್ತು ಮೊತ್ತಗಳ ವಿಲೀನ: ಶೇರು ಸಂಖ್ಯೆ ${shareNos.join(', ')} ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಒಟ್ಟು ${combinedShares} ಶೇರುಗಳು (₹${combinedTotalAmt.toLocaleString()}) ಏಕೀಕರಿಸಲಾಗಿದೆ.`;
 
     // Add Audit Trail entry
     if (!Array.isArray(primary.audit_history)) primary.audit_history = [];
@@ -7891,7 +7891,7 @@ const newSh = {
       performed_by: adminUser || 'Admin',
       type: 'MERGE_SHARES',
       title: 'ಬಹು-ಶೇರುಗಳ ಮತ್ತು ಮೊತ್ತಗಳ ಅಧಿಕೃತ ವಿಲೀನ (Multiple Shares Merged)',
-      description: `ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${primary.shareholder_name || primary.name} ಅವರ ಹೆಸರಿನಲ್ಲಿದ್ದ ${items.length} ಪ್ರತ್ಯೇಕ ಶೇರು ಸರ್ಟಿಫಿಕೇಟ್‌ಗಳು (#${shareNos.join(', #')}) ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${combinedShares} ಶೇರುಗಳು, ₹${combinedTotalAmt.toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
+      description: `ಶೇರುದಾರರಾದ ಶ್ರೀ/ಶ್ರೀಮತಿ ${primary.shareholder_name || primary.name} ಅವರ ಹೆಸರಿನಲ್ಲಿದ್ದ ${items.length} ಪ್ರತ್ಯೇಕ ಶೇರು ಸರ್ಟಿಫಿಕೇಟ್‌ಗಳು (${shareNos.join(', ')}) ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${combinedShares} ಶೇರುಗಳು, ₹${combinedTotalAmt.toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
       details: {
         shareholder_name: primary.shareholder_name || primary.name,
         place: primary.place,
@@ -7915,7 +7915,7 @@ const newSh = {
       sec.merged_into_share_no = primaryShareNoStr;
       sec.merged_into_id = primary.id;
       sec.merged_at = new Date().toISOString();
-      sec.notes = `ವಿಲೀನಗೊಂಡಿದೆ: ಮುಖ್ಯ ಶೇರು #${primaryShareNoStr} ಗೆ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`;
+      sec.notes = `ವಿಲೀನಗೊಂಡಿದೆ: ಮುಖ್ಯ ಶೇರು ${primaryShareNoStr} ಗೆ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`;
       if (!Array.isArray(sec.audit_history)) sec.audit_history = [];
       sec.audit_history.unshift({
         id: `AUD-INACTIVE-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -7923,7 +7923,7 @@ const newSh = {
         performed_by: adminUser || 'Admin',
         type: 'ACCOUNT_DEACTIVATED_MERGED',
         title: 'ಖಾತೆಯನ್ನು ವಿಲೀನಗೊಳಿಸಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Account Merged & Deactivated)',
-        description: `ಈ ಷೇರು ಖಾತೆಯನ್ನು ಮುಖ್ಯ ಷೇರು #${primaryShareNoStr} (${primary.shareholder_name || primary.name}) ಗೆ ಅಧಿಕೃತವಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`
+        description: `ಈ ಷೇರು ಖಾತೆಯನ್ನು ಮುಖ್ಯ ಷೇರು ${primaryShareNoStr} (${primary.shareholder_name || primary.name}) ಗೆ ಅಧಿಕೃತವಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`
       });
     });
 
@@ -8365,7 +8365,7 @@ const newSh = {
       performed_by: adminUser || 'Admin',
       type: 'MERGE_SHARES_BY_SELECTION',
       title: 'ಆಯ್ಕೆಮಾಡಿದ ಷೇರುಗಳ ಅಧಿಕೃತ ವಿಲೀನ (Shares Merged by Selection)',
-      description: `ಆಯ್ಕೆಮಾಡಿದ ಷೇರು ಸಂಖ್ಯೆಗಳು #${allShareNos.join(', #')} ಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಮಾಸ್ಟರ್ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${combinedShares} ಷೇರುಗಳು, ₹${combinedTotalAmt.toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
+      description: `ಆಯ್ಕೆಮಾಡಿದ ಷೇರು ಸಂಖ್ಯೆಗಳು ${allShareNos.join(', ')} ಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಏಕೀಕೃತ ಮಾಸ್ಟರ್ ಖಾತೆಯಾಗಿ (ಒಟ್ಟು ${combinedShares} ಷೇರುಗಳು, ₹${combinedTotalAmt.toLocaleString()}) ನವೀಕರಿಸಲಾಗಿದೆ.`,
       details: {
         merged_share_nos: allShareNos,
         total_shares: combinedShares,
@@ -8410,7 +8410,7 @@ const newSh = {
       sec.merged_into_share_no = primaryShareNoStr;
       sec.merged_into_id = primary.id;
       sec.merged_at = new Date().toISOString();
-      sec.notes = `ವಿಲೀನಗೊಂಡಿದೆ: ಈ ಖಾತೆಯ ₹${sec.original_total_amount.toLocaleString()} ಮೊತ್ತ ಹಾಗೂ ${sec.original_shares} ಷೇರುಗಳನ್ನು ಮುಖ್ಯ ಶೇರು #${primaryShareNoStr} ಗೆ ವರ್ಗಾಯಿಸಲಾಗಿದೆ. ಈ ಖಾತೆಯನ್ನು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Amount transferred to #${primaryShareNoStr} & Account Disabled Everywhere).`;
+      sec.notes = `ವಿಲೀನಗೊಂಡಿದೆ: ಈ ಖಾತೆಯ ₹${sec.original_total_amount.toLocaleString()} ಮೊತ್ತ ಹಾಗೂ ${sec.original_shares} ಷೇರುಗಳನ್ನು ಮುಖ್ಯ ಶೇರು ${primaryShareNoStr} ಗೆ ವರ್ಗಾಯಿಸಲಾಗಿದೆ. ಈ ಖಾತೆಯನ್ನು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Amount transferred to ${primaryShareNoStr} & Account Disabled Everywhere).`;
       if (!Array.isArray(sec.audit_history)) sec.audit_history = [];
       sec.audit_history.unshift({
         id: `AUD-INACTIVE-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -8418,7 +8418,7 @@ const newSh = {
         performed_by: adminUser || 'Admin',
         type: 'ACCOUNT_DEACTIVATED_MERGED',
         title: 'ಖಾತೆಯನ್ನು ವಿಲೀನಗೊಳಿಸಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Account Merged & Deactivated)',
-        description: `ಈ ಷೇರು ಖಾತೆಯನ್ನು ಮುಖ್ಯ ಷೇರು #${primaryShareNoStr} (${primary.shareholder_name || primary.name}) ಗೆ ಅಧಿಕೃತವಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`
+        description: `ಈ ಷೇರು ಖಾತೆಯನ್ನು ಮುಖ್ಯ ಷೇರು ${primaryShareNoStr} (${primary.shareholder_name || primary.name}) ಗೆ ಅಧಿಕೃತವಾಗಿ ವಿಲೀನಗೊಳಿಸಿ ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.`
       });
     });
 
@@ -8474,7 +8474,7 @@ const newSh = {
       combinedTotalAmt,
       secondaryShareNumbers: secondaries.map(s => s.share_no || s.id),
       remainingCount: mockShareholders.length,
-      message: `ಷೇರು ಸಂಖ್ಯೆಗಳು #${allShareNos.join(', #')} ಯಶಸ್ವಿಯಾಗಿ ವಿಲೀನಗೊಂಡಿವೆ! ಮುಖ್ಯ ಖಾತೆ #${primaryShareNoStr} ಸಕ್ರಿಯವಾಗಿದೆ ಮತ್ತು ಎರಡನೇ ಖಾತೆಗಳನ್ನು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Inactive).`
+      message: `ಷೇರು ಸಂಖ್ಯೆಗಳು ${allShareNos.join(', ')} ಯಶಸ್ವಿಯಾಗಿ ವಿಲೀನಗೊಂಡಿವೆ! ಮುಖ್ಯ ಖಾತೆ ${primaryShareNoStr} ಸಕ್ರಿಯವಾಗಿದೆ ಮತ್ತು ಎರಡನೇ ಖಾತೆಗಳನ್ನು ಕಾಯಂ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (Inactive).`
     };
   }
 
@@ -8548,7 +8548,7 @@ const newSh = {
     if (inactiveCandidate) {
       return {
         success: false,
-        message: `ಷೇರು #${inactiveCandidate.share_no || inactiveCandidate.id} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಇದನ್ನು ಮತ್ತೆ ವಿಲೀನಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.`
+        message: `ಷೇರು ${inactiveCandidate.share_no || inactiveCandidate.id} ಈಗಾಗಲೇ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಇದನ್ನು ಮತ್ತೆ ವಿಲೀನಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.`
       };
     }
 

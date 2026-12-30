@@ -510,7 +510,7 @@ export default function SugarDispensePaymentModal({
         playChime('success');
         setLastSavedRecord(record);
         setShowSuccessDialog(true);
-        showToast(`🎉 #${record.share_number} (${record.shareholder_name}) ಅವರಿಗೆ ${record.issued_quantity_kg} Kg ಸಕ್ಕರೆ ವಿತರಿಸಿ ಪಾವತಿ ದಾಖಲಿಸಲಾಗಿದೆ!`, 'success');
+        showToast(`🎉 ${record.share_number} (${record.shareholder_name}) ಅವರಿಗೆ ${record.issued_quantity_kg} Kg ಸಕ್ಕರೆ ವಿತರಿಸಿ ಪಾವತಿ ದಾಖಲಿಸಲಾಗಿದೆ!`, 'success');
 
         // Refresh lists
         loadAllotments();
@@ -819,7 +819,7 @@ export default function SugarDispensePaymentModal({
                       <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center font-black text-white text-base shadow-md">
-                            #{selectedShareholder.share_no || selectedShareholder.share_number || selectedShareholder.id}
+                            {selectedShareholder.share_no || selectedShareholder.share_number || selectedShareholder.id}
                           </div>
                           <div>
                             <div className="text-sm font-black text-white">
@@ -1100,7 +1100,7 @@ export default function SugarDispensePaymentModal({
                           ಯಶಸ್ವಿಯಾಗಿ ಸಕ್ಕರೆ ವಿತರಿಸಿ ಪಾವತಿ ದಾಖಲಿಸಲಾಗಿದೆ!
                         </h4>
                         <p className="text-xs text-emerald-200">
-                          ಶೇರು ನಂ: <strong>#{lastSavedRecord.share_number}</strong> • {lastSavedRecord.shareholder_name} • {lastSavedRecord.issued_quantity_kg} Kg • ರೂ. {lastSavedRecord.total_amount}
+                          ಶೇರು ನಂ: <strong>{lastSavedRecord.share_number}</strong> • {lastSavedRecord.shareholder_name} • {lastSavedRecord.issued_quantity_kg} Kg • ರೂ. {lastSavedRecord.total_amount}
                         </p>
                       </div>
                     </div>
@@ -1204,7 +1204,7 @@ export default function SugarDispensePaymentModal({
                         <tr key={rec.allotment_id || idx} className="hover:bg-slate-800/40 transition-colors">
                           <td className="py-2 px-3 text-center text-slate-400">{idx + 1}</td>
                           <td className="py-2 px-3 font-mono font-bold text-amber-300">
-                            #{rec.share_number || rec.share_no}
+                            {rec.share_number || rec.share_no}
                           </td>
                           <td className="py-2 px-3 font-bold text-white">
                             {rec.shareholder_name}

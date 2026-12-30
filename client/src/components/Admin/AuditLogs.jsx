@@ -235,7 +235,7 @@ export default function AuditLogs() {
                       <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span className="text-amber-300">
-                            {log.record_id || (log.share_no ? `#${log.share_no}` : (log.target_id ? `#${log.target_id}` : '—'))}
+                            {log.record_id || (log.share_no ? `${log.share_no}` : (log.target_id ? `#${log.target_id}` : '—'))}
                           </span>
                           {log.shares_count && (
                             <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 font-sans font-semibold">

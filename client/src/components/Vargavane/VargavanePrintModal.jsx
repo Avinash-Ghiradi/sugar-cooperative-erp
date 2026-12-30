@@ -122,10 +122,10 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
     try {
       ApiService.logPrintAction({
         documentType: 'ಶೇರು ವರ್ಗಾವಣೆ ಅರ್ಜಿ (Vargavane Application)',
-        recordId: `#${v?.share_no}`,
+        recordId: `${v?.share_no}`,
         shareNo: v?.share_no,
         sharesCount: v?.no_of_shares || 1,
-        description: `ಶೇರು ವರ್ಗಾವಣೆ ಅರ್ಜಿ ಮುದ್ರಣ: ಶೇರು #${v?.share_no} (${v?.transferor_name || ''} ➔ ${v?.transferee_name || ''}) ರ ${v?.no_of_shares || 1} ಷೇರುಗಳ ಅಧಿಕೃತ ವರ್ಗಾವಣೆ ಅರ್ಜಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
+        description: `ಶೇರು ವರ್ಗಾವಣೆ ಅರ್ಜಿ ಮುದ್ರಣ: ಶೇರು ${v?.share_no} (${v?.transferor_name || ''} ➔ ${v?.transferee_name || ''}) ರ ${v?.no_of_shares || 1} ಷೇರುಗಳ ಅಧಿಕೃತ ವರ್ಗಾವಣೆ ಅರ್ಜಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
       });
     } catch (e) {}
     setTimeout(() => {
@@ -298,8 +298,8 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
             <tr className="border-b border-black">
               <td className="p-2 border-r border-black space-y-1 text-xs">
                 <div className="font-bold text-center underline mb-1">‘{cleanCategory}’ Class Share</div>
-                <div className="flex justify-between"><span>Old L.F. No</span><span className="font-bold font-mono">#{shareNo}</span></div>
-                <div className="flex justify-between"><span>Member I.D. No</span><span className="font-bold font-mono">#{shareNo}</span></div>
+                <div className="flex justify-between"><span>Old L.F. No</span><span className="font-bold font-mono">{shareNo}</span></div>
+                <div className="flex justify-between"><span>Member I.D. No</span><span className="font-bold font-mono">{shareNo}</span></div>
                 <div className="flex justify-between"><span>Old Certificate No.</span><span>—</span></div>
                 <div className="flex justify-between"><span>Total No of Shares</span><span className="font-bold">{noOfShares}</span></div>
                 <div className="flex justify-between pt-1 border-t border-slate-300">
@@ -309,7 +309,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
               </td>
               <td className="p-2 space-y-1 text-xs">
                 <div className="font-bold text-center underline mb-1">‘{cleanCategory}’ Class Share</div>
-                <div className="flex justify-between"><span>New L.F. No</span><span className="font-bold font-mono">#{shareNo}</span></div>
+                <div className="flex justify-between"><span>New L.F. No</span><span className="font-bold font-mono">{shareNo}</span></div>
                 <div className="flex justify-between"><span>Member I.D. No</span><span>—</span></div>
                 <div className="flex justify-between"><span>New Certificate No.</span><span>—</span></div>
                 <div className="flex justify-between"><span>Total No of Shares</span><span className="font-bold">{noOfShares}</span></div>
@@ -664,7 +664,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
         <div className="flex justify-between items-start gap-4 mb-6">
           <div className="flex-1 space-y-4">
             <div className="text-xs font-bold">
-              ಕಾರ್ಖಾನೆಯ “<strong>{cleanCategory}</strong>” / “ಡ” ವರ್ಗದ ಶೇರು ಸದಸ್ಯರ ಖಾತೆ ನಂ: <span className="font-mono underline underline-offset-4 font-bold text-sm">#{shareNo}</span>
+              ಕಾರ್ಖಾನೆಯ “<strong>{cleanCategory}</strong>” / “ಡ” ವರ್ಗದ ಶೇರು ಸದಸ್ಯರ ಖಾತೆ ನಂ: <span className="font-mono underline underline-offset-4 font-bold text-sm">{shareNo}</span>
             </div>
 
             {/* Specimen Signature 1 */}
@@ -751,7 +751,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
             ಮೇಲ್ಕಾಣಿಸಿದ ವಿಷಯದನ್ವಯ, ಈ ಕೆಳಗೆ ಸಹಿ ಮಾಡಿದ ನಾನು ಶ್ರೀ <strong className="underline underline-offset-2">{transferorName}</strong> ಸಾ: <strong className="underline underline-offset-2">{transferorPlace}</strong> ತಾಲೂಕ: <strong className="underline underline-offset-2">{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong className="underline underline-offset-2">{transferorDistrict}</strong> ಈ ಮೂಲಕ ತಮ್ಮಲ್ಲಿ ವಿನಂತಿಸಿಕೊಳ್ಳುವುದೇನೆಂದರೆ-
           </p>
           <p className="indent-6">
-            ನಾನು ತಮ್ಮ ಕಾರ್ಖಾನೆಯಲ್ಲಿ ‘<strong>{cleanCategory}</strong>’ ವರ್ಗದ ಶೇರು ಸದಸ್ಯತ್ವ ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono font-bold underline underline-offset-2">#{shareNo}</strong> ಇರುತ್ತದೆ. ಈಗ ನನ್ನ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ಸದರ ಶೇರು ಸದಸ್ಯತ್ವವನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ಯಾವುದೇ ಒತ್ತಾಯವಿಲ್ಲದೇ ವಾರಸುದಾರರ ಒಪ್ಪಿಗೆಯೊಂದಿಗೆ ವರ್ಗಾವಣೆ(ಮಾರಾಟ) ಮಾಡಲು ಅರ್ಜಿ ಸಲ್ಲಿಸಿರುತ್ತೇನೆ.
+            ನಾನು ತಮ್ಮ ಕಾರ್ಖಾನೆಯಲ್ಲಿ ‘<strong>{cleanCategory}</strong>’ ವರ್ಗದ ಶೇರು ಸದಸ್ಯತ್ವ ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono font-bold underline underline-offset-2">{shareNo}</strong> ಇರುತ್ತದೆ. ಈಗ ನನ್ನ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ಸದರ ಶೇರು ಸದಸ್ಯತ್ವವನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ಯಾವುದೇ ಒತ್ತಾಯವಿಲ್ಲದೇ ವಾರಸುದಾರರ ಒಪ್ಪಿಗೆಯೊಂದಿಗೆ ವರ್ಗಾವಣೆ(ಮಾರಾಟ) ಮಾಡಲು ಅರ್ಜಿ ಸಲ್ಲಿಸಿರುತ್ತೇನೆ.
           </p>
           <p className="indent-6">
             ಕಾರಣ, ತಮ್ಮ ಸಂಸ್ಥೆ ಹಾಗು ಇತರೇ ಅಂಗ ಸಂಸ್ಥೆಗಳಲ್ಲಿ ನನ್ನಿಂದ ಯಾವುದೇ ತರಹದ ಬಾಕಿ ಇದ್ದ ಬಗ್ಗೆ ವಿವರ ನೀಡಬೇಕೆಂದು ಮೆ:ರವರಲ್ಲಿ ಈ ಮೂಲಕ ವಿನಂತಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.
@@ -810,7 +810,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
             <tr className="border-b border-black">
               <td className="w-8 p-1.5 border-r border-black font-bold text-center">1</td>
               <td className="w-44 p-1.5 border-r border-black font-bold">ಸದಸ್ಯತ್ವ ‘{cleanCategory}’ ವರ್ಗ</td>
-              <td className="p-1.5 font-bold font-mono">ಶೇರು ಖಾತೆ ನಂ: #{shareNo}</td>
+              <td className="p-1.5 font-bold font-mono">ಶೇರು ಖಾತೆ ನಂ: {shareNo}</td>
             </tr>
             <tr className="border-b border-black">
               <td className="p-1.5 border-r border-black font-bold text-center">2</td>
@@ -978,7 +978,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
         {/* Body Paragraph 1 */}
         <div className="text-[12px] leading-[1.85] text-justify space-y-4 mb-8">
           <p className="indent-6">
-            ಕಾರ್ಖಾನೆಯ ‘<strong>{cleanCategory}</strong>’ವರ್ಗದ ಸದಸ್ಯರಾದ <strong>ಶ್ರೀ {transferorName}</strong> ಸಾ: <strong>{transferorPlace}</strong> ತಾಲೂಕ: <strong>{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transferorDistrict}</strong> ಇವರು <strong>{noOfShares}</strong> ಮೂಲ ಶೇರನ್ನು ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono">#{shareNo}</strong> ಇರುತ್ತದೆ. ಸದರಿಯವರು ತಮ್ಮ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ತಮ್ಮ ಶೇರನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ವರ್ಗಾವಣೆ ಮಾಡಲು ಇಚ್ಛಿಸಿ, ಕಾರ್ಖಾನೆಯ ಕಾರ್ಯವ್ಯಾಪ್ತಿಯ ಗ್ರಾಮದ ಖಾಯಂ ರಹವಾಸಿಯಾದ ಹಾಗು ಕಬ್ಬು ಬೆಳೆಗಾರರಾದ <strong>ಶ್ರೀ {transfereeName}</strong> ಸಾ: <strong>{transfereePlace}</strong> ತಾಲೂಕ: <strong>{transfereeTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transfereeDistrict}</strong> ಇವರಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ಮಾಡಲು ತಮ್ಮ ಅರ್ಜಿ ದಿನಾಂಕ: <strong className="font-mono">{applicationDate}</strong> ರನ್ವಯ ವಿನಂತಿಸಿಕೊಂಡಿರುತ್ತಾರೆ.
+            ಕಾರ್ಖಾನೆಯ ‘<strong>{cleanCategory}</strong>’ವರ್ಗದ ಸದಸ್ಯರಾದ <strong>ಶ್ರೀ {transferorName}</strong> ಸಾ: <strong>{transferorPlace}</strong> ತಾಲೂಕ: <strong>{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transferorDistrict}</strong> ಇವರು <strong>{noOfShares}</strong> ಮೂಲ ಶೇರನ್ನು ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono">{shareNo}</strong> ಇರುತ್ತದೆ. ಸದರಿಯವರು ತಮ್ಮ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ತಮ್ಮ ಶೇರನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ವರ್ಗಾವಣೆ ಮಾಡಲು ಇಚ್ಛಿಸಿ, ಕಾರ್ಖಾನೆಯ ಕಾರ್ಯವ್ಯಾಪ್ತಿಯ ಗ್ರಾಮದ ಖಾಯಂ ರಹವಾಸಿಯಾದ ಹಾಗು ಕಬ್ಬು ಬೆಳೆಗಾರರಾದ <strong>ಶ್ರೀ {transfereeName}</strong> ಸಾ: <strong>{transfereePlace}</strong> ತಾಲೂಕ: <strong>{transfereeTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transfereeDistrict}</strong> ಇವರಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ಮಾಡಲು ತಮ್ಮ ಅರ್ಜಿ ದಿನಾಂಕ: <strong className="font-mono">{applicationDate}</strong> ರನ್ವಯ ವಿನಂತಿಸಿಕೊಂಡಿರುತ್ತಾರೆ.
           </p>
           <p className="indent-6">
             ಶೇರು ವರ್ಗಾವಣೆ ಮಾಡುವವರು(ಕೊಡುವವರು) <strong>ಶ್ರೀ {transferorName}</strong> ಸಾ: <strong>{transferorPlace}</strong> ತಾಲೂಕ: <strong>{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transferorDistrict}</strong> ಇವರು ಸಲ್ಲಿಸಿದ ಅರ್ಜಿ ಹಾಗು ಕಾಗದ ಪತ್ರಗಳೊಂದಿಗೆ ಸ್ವಗ್ರಾಮಕ್ಕೆ ಖುದ್ದಾಗಿ ಹೋಗಿ ಕೂಲಂಕೋಷವಾಗಿ ಪರಿಶೀಲಿಸಿ, ಶೇರು ವರ್ಗಾವಣೆಗೆ(ಮಾರಾಟ) ಕುಟುಂಬದ ಎಲ್ಲ ಸದಸ್ಯರು ಸಂಪೂರ್ಣ ಒಪ್ಪಿಗೆ ಇರುವ ಬಗ್ಗೆ ಸಹಿ ಹಾಗು ಎಡಗೈ ಹೆಬ್ಬೆಟ್ಟಿನ ಗುರುತು(ಥಂಬ) ಪಡೆದುಕೊಂಡು ಸಾಕ್ಷಿದಾರರ ಸಮಕ್ಷಮ ಸ್ಥಾನಿಕ ಚೌಕಾಸಿ ಮಾಡಿ, ತಮ್ಮ ವರದಿಯನ್ನು ಕಬ್ಬು ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿ ರವರ ಶರಾಡೊಂದಿಗೆ ಶೇರ ವಿಭಾಗಕ್ಕೆ ಪೂರೈಸಲು ಈ ಮೂಲಕ ಆದೇಶಿಸಲಾಗಿದೆ.
@@ -1137,8 +1137,8 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
         <table className="w-full border-[1.5px] border-black text-[11px] mb-2 font-sans">
           <tbody>
             <tr className="border-b border-black">
-              <td className="p-1.5 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ : <strong className="font-mono">#{shareNo}</strong></td>
-              <td className="p-1.5 border-r border-black font-semibold">ಮೂಲ ಶೇರು ಸಂಖ್ಯೆ : <strong className="font-mono">#{shareNo}</strong></td>
+              <td className="p-1.5 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ : <strong className="font-mono">{shareNo}</strong></td>
+              <td className="p-1.5 border-r border-black font-semibold">ಮೂಲ ಶೇರು ಸಂಖ್ಯೆ : <strong className="font-mono">{shareNo}</strong></td>
               <td className="p-1.5 font-semibold">ಶೇರುಗಳ ಸಂಖ್ಯೆ : <strong className="font-mono">{noOfShares}</strong></td>
             </tr>
             <tr>
@@ -1342,7 +1342,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
               <td className="p-1 font-mono" colSpan={2}><strong>{transferorAadhaar || '—'}</strong> &nbsp;&nbsp;&nbsp;&nbsp; ಮೊಬೈಲ್ ನಂಬರ: <strong>{transferorMobile || '—'}</strong></td>
             </tr>
             <tr className="border-b border-black">
-              <td className="p-1 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ : <strong className="font-mono">#{shareNo}</strong></td>
+              <td className="p-1 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ : <strong className="font-mono">{shareNo}</strong></td>
               <td className="p-1 border-r border-black font-semibold">ಮೂಲ ಶೇರುಗಳ ಸಂಖ್ಯೆ : <strong className="font-mono">{noOfShares}</strong></td>
               <td className="p-1 font-semibold">ಶೇರುಗಳ ಸಂಖ್ಯೆ : <strong className="font-mono">{noOfShares}</strong></td>
             </tr>
@@ -1427,7 +1427,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
         <table className="w-full border-[1.5px] border-black text-[11px] mb-2 font-sans">
           <tbody>
             <tr className="border-b border-black">
-              <td className="p-1 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ: <strong className="font-mono">#{shareNo}</strong></td>
+              <td className="p-1 border-r border-black font-semibold">ಶೇರು ಖಾತೆ ನಂಬರ: <strong className="font-mono">{shareNo}</strong></td>
               <td className="p-1 border-r border-black font-semibold">ಮೂಲ ಶೇರುಗಳ ಸಂಖ್ಯೆ : <strong className="font-mono">{noOfShares}</strong></td>
               <td className="p-1 font-semibold">NRD ಶೇರುಗಳ ಸಂಖ್ಯೆ : <strong>Nil</strong></td>
             </tr>
@@ -1520,7 +1520,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
 
         {/* Introduction */}
         <p className="text-[11px] leading-[1.7] text-justify indent-6 mb-2">
-          ಕಾರ್ಖಾನೆಯ ‘<strong>{cleanCategory}</strong>’ವರ್ಗದ ಸದಸ್ಯರಾದ <strong>ಶ್ರೀ {transferorName}</strong> ಸಾ: <strong>{transferorPlace}</strong> ತಾಲೂಕ: <strong>{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transferorDistrict}</strong> ಇವರು <strong>{noOfShares}</strong> ಶೇರ ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono">#{shareNo}</strong> ಇರುತ್ತದೆ. ಸದರಿಯವರು ತಮ್ಮ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ತಮ್ಮ ಶೇರನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ವರ್ಗಾವಣೆ ಮಾಡಲು ಇಚ್ಛಿಸಿ, ಕಾರ್ಖಾನೆಯ ಕಾರ್ಯವ್ಯಾಪ್ತಿಯ ಗ್ರಾಮದ ಕಬ್ಬು ಬೆಳೆಗಾರ ರೈತರಾದ <strong>ಶ್ರೀ {transfereeName}</strong> ಸಾ: <strong>{transfereePlace}</strong> ತಾಲೂಕ: <strong>{transfereeTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transfereeDistrict}</strong> ಇವರಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ಮಾಡಲು ವಿನಂತಿಸಿಕೊಂಡಿದ್ದರನ್ವಯ, ಶೇರು ತೆಗೆದುಕೊಳ್ಳುವವರು ಈಗಾಗಲೇ ದಿನಾಂಕ: <strong className="font-mono">{receiptDate || applicationDate}</strong> ರಂದು ಜರುಗಿದ ಆಡಳಿತ ಮಂಡಳಿ ಸಭೆಯ ಠರಾವು ನಂ: <strong className="font-mono">{receiptNo || '816'}</strong> ರನ್ವಯ ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವವನ್ನು ಪಡೆದಿರುವರು. ಆದಕಾರಣ, ಸದರಿ ರೈತರುಗಳು ಕಾರ್ಖಾನೆಯ ನಿಯಮಾನುಸಾರ ಅವಶ್ಯಕವಿರುವ ಈ ಕೆಳಕಂಡ ದಾಖಲಾತಿಗಳನ್ನು ಪೂರೈಸಿರುತ್ತಾರೆ.
+          ಕಾರ್ಖಾನೆಯ ‘<strong>{cleanCategory}</strong>’ವರ್ಗದ ಸದಸ್ಯರಾದ <strong>ಶ್ರೀ {transferorName}</strong> ಸಾ: <strong>{transferorPlace}</strong> ತಾಲೂಕ: <strong>{transferorTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transferorDistrict}</strong> ಇವರು <strong>{noOfShares}</strong> ಶೇರ ಹೊಂದಿದ್ದು, ಶೇರ ಖಾತೆ ನಂ:- <strong className="font-mono">{shareNo}</strong> ಇರುತ್ತದೆ. ಸದರಿಯವರು ತಮ್ಮ ಕೌಟುಂಬಿಕ ಅಡಚಣೆ ಸಲುವಾಗಿ ತಮ್ಮ ಶೇರನ್ನು ಸ್ವ-ಇಚ್ಛೆಯಿಂದ ವರ್ಗಾವಣೆ ಮಾಡಲು ಇಚ್ಛಿಸಿ, ಕಾರ್ಖಾನೆಯ ಕಾರ್ಯವ್ಯಾಪ್ತಿಯ ಗ್ರಾಮದ ಕಬ್ಬು ಬೆಳೆಗಾರ ರೈತರಾದ <strong>ಶ್ರೀ {transfereeName}</strong> ಸಾ: <strong>{transfereePlace}</strong> ತಾಲೂಕ: <strong>{transfereeTaluk}</strong> ಜಿಲ್ಲಾ: <strong>{transfereeDistrict}</strong> ಇವರಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ಮಾಡಲು ವಿನಂತಿಸಿಕೊಂಡಿದ್ದರನ್ವಯ, ಶೇರು ತೆಗೆದುಕೊಳ್ಳುವವರು ಈಗಾಗಲೇ ದಿನಾಂಕ: <strong className="font-mono">{receiptDate || applicationDate}</strong> ರಂದು ಜರುಗಿದ ಆಡಳಿತ ಮಂಡಳಿ ಸಭೆಯ ಠರಾವು ನಂ: <strong className="font-mono">{receiptNo || '816'}</strong> ರನ್ವಯ ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವವನ್ನು ಪಡೆದಿರುವರು. ಆದಕಾರಣ, ಸದರಿ ರೈತರುಗಳು ಕಾರ್ಖಾನೆಯ ನಿಯಮಾನುಸಾರ ಅವಶ್ಯಕವಿರುವ ಈ ಕೆಳಕಂಡ ದಾಖಲಾತಿಗಳನ್ನು ಪೂರೈಸಿರುತ್ತಾರೆ.
         </p>
 
         {/* Comparative 8-Row Checklist Table */}
@@ -1574,7 +1574,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
               <td className="p-1 border-r border-black text-center font-bold">7</td>
               <td className="p-1 border-r border-black">ರಹವಾಸಿ :- ಆಧಾರ್ ಗುರುತಿನ ಪತ್ರ ಸಂಖ್ಯೆ : <span className="font-mono">{transferorAadhaar || '—'}</span></td>
               <td className="p-1 border-r border-black text-center font-bold">7</td>
-              <td className="p-1">ಹೊಸ ಶೇರು ಖಾತೆ ಸಂಖ್ಯೆ : <span className="font-mono">#{shareNo}</span></td>
+              <td className="p-1">ಹೊಸ ಶೇರು ಖಾತೆ ಸಂಖ್ಯೆ : <span className="font-mono">{shareNo}</span></td>
             </tr>
             <tr>
               <td className="p-1 border-r border-black text-center font-bold">8</td>
@@ -1932,7 +1932,7 @@ export default function VargavanePrintModal({ isOpen, onClose, vargavaneData, is
             <span className="text-slate-400">
               ವರ್ಗಾವಣೆ ID: <strong className="text-purple-400 font-mono">{transferId}</strong>
               {' • ಶೇರು ನಂ: '}
-              <strong className="text-emerald-400 font-mono">#{shareNo}</strong>
+              <strong className="text-emerald-400 font-mono">{shareNo}</strong>
               {receiptNo ? ` • ರಶೀದಿ: #${receiptNo}` : ''}
               {' • ವರ್ಗಾವಣೆ ಶುಲ್ಕ: '}
               <strong className="text-amber-400 font-mono">₹{fees}</strong>

@@ -188,12 +188,12 @@ export default function ShareholderList({ initialShowMerge = false }) {
       return;
     }
     if (isShareholderInactive(sh)) {
-      showToast(`ಈ ಖಾತೆಯು (#${sh.share_no}) ಮುಖ್ಯ ಶೇರು #${sh.merged_into_share_no || ''} ಗೆ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ತಿದ್ದುಪಡಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.`, 'error');
+      showToast(`ಈ ಖಾತೆಯು (${sh.share_no}) ಮುಖ್ಯ ಶೇರು ${sh.merged_into_share_no || ''} ಗೆ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ತಿದ್ದುಪಡಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.`, 'error');
       return;
     }
     setEditShareholderData(sh);
     setShowAddForm(true);
-    showToast(`ಶೇರು #${sh?.share_no || sh?.share_number} (${sh?.shareholder_name || sh?.name}) ರವರ ತಿದ್ದುಪಡಿ ನಮೂನೆ ತೆರೆಯಲಾಗಿದೆ.`);
+    showToast(`ಶೇರು ${sh?.share_no || sh?.share_number} (${sh?.shareholder_name || sh?.name}) ರವರ ತಿದ್ದುಪಡಿ ನಮೂನೆ ತೆರೆಯಲಾಗಿದೆ.`);
   };
 
   const handleVerifyPinAndOpen = () => {
@@ -206,7 +206,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
       setPinError('');
       setEditShareholderData(sh);
       setShowAddForm(true);
-      showToast(`ಅಧಿಕೃತ ಪಿನ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ಶೇರು #${sh?.share_no || sh?.share_number} ರವರ ತಿದ್ದುಪಡಿ ನಮೂನೆ ತೆರೆಯಲಾಗಿದೆ.`);
+      showToast(`ಅಧಿಕೃತ ಪಿನ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ಶೇರು ${sh?.share_no || sh?.share_number} ರವರ ತಿದ್ದುಪಡಿ ನಮೂನೆ ತೆರೆಯಲಾಗಿದೆ.`);
     } else {
       setPinError('ತಪ್ಪಾದ ಭದ್ರತಾ ಪಿನ್ (Incorrect PIN). ದಯವಿಟ್ಟು ಸರಿಯಾದ ಪಿನ್ ನಮೂದಿಸಿ.');
     }
@@ -1392,7 +1392,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
                         {isInactive ? (
                           <span
                             className="text-slate-400 line-through cursor-not-allowed"
-                            title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು #${sh.merged_into_share_no || ''} ಗೆ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Inactive)`}
+                            title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು ${sh.merged_into_share_no || ''} ಗೆ ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ (Inactive)`}
                           >
                             {sh.share_no || sh.share_number}
                           </span>
@@ -1407,13 +1407,13 @@ export default function ShareholderList({ initialShowMerge = false }) {
                         )}
                         {isInactive ? (
                           <div className="flex flex-col items-start gap-0.5 shrink-0">
-                            <span className="px-1.5 py-0.5 rounded-md bg-rose-950/90 text-rose-300 border border-rose-700/60 text-[9px] font-sans font-bold flex items-center gap-1" title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು #${sh.merged_into_share_no || sh.merged_into || ''} ಗೆ ವಿಲೀನಗೊಂಡು ಕಾಯಂ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ`}>
+                            <span className="px-1.5 py-0.5 rounded-md bg-rose-950/90 text-rose-300 border border-rose-700/60 text-[9px] font-sans font-bold flex items-center gap-1" title={`ಈ ಖಾತೆಯು ಮುಖ್ಯ ಶೇರು ${sh.merged_into_share_no || sh.merged_into || ''} ಗೆ ವಿಲೀನಗೊಂಡು ಕಾಯಂ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ`}>
                               <XCircle className="w-2.5 h-2.5 text-rose-400" />
                               <span>{t('sh_inactive_badge')}</span>
                             </span>
                             {(sh.merged_into_share_no || sh.merged_into) && (
                               <span className="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-700/60 text-[9px] font-mono font-bold">
-                                ➔ #{sh.merged_into_share_no || sh.merged_into}
+                                ➔ {sh.merged_into_share_no || sh.merged_into}
                               </span>
                             )}
                           </div>
@@ -1489,7 +1489,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
                         <div className="flex flex-col items-end">
                           <span className="text-slate-500 line-through text-xs font-mono">₹ 0</span>
                           <span className="text-[10px] text-rose-400 font-sans font-medium whitespace-nowrap">
-                            {isEnglish ? `Transfer ➔ #${sh.merged_into_share_no || 'Primary'}` : `ವರ್ಗಾವಣೆ ➔ #${sh.merged_into_share_no || 'ಮುಖ್ಯ'}`}
+                            {isEnglish ? `Transfer ➔ ${sh.merged_into_share_no || 'Primary'}` : `ವರ್ಗಾವಣೆ ➔ ${sh.merged_into_share_no || 'ಮುಖ್ಯ'}`}
                           </span>
                         </div>
                       ) : (
@@ -1502,7 +1502,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
                     {/* 14. No. of Shares */}
                     <td className="py-2.5 px-2 text-center font-extrabold">
                       {isInactive ? (
-                        <span className="text-slate-500 line-through text-xs" title={`ವರ್ಗಾವಣೆಗೊಂಡಿದೆ ➔ #${sh.merged_into_share_no || ''}`}>
+                        <span className="text-slate-500 line-through text-xs" title={`ವರ್ಗಾವಣೆಗೊಂಡಿದೆ ➔ ${sh.merged_into_share_no || ''}`}>
                           0
                         </span>
                       ) : getShareholderSharesCount(sh) === 0 ? (
@@ -1752,7 +1752,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
                   <span>ಶಾಸನಬದ್ಧ 38-ಕಾಲಂಗಳ ತಿದ್ದುಪಡಿ ನಮೂನೆ (Edit Record)</span>
                 </div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">#{targetEditShareholder.share_no || targetEditShareholder.share_number}</strong> ({targetEditShareholder.shareholder_name || targetEditShareholder.name}) ರವರ ಅಧಿಕೃತ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ ಮಾಡಲು ಭದ್ರತಾ ಪಿನ್ ನಮೂದಿಸಿ.
+                  ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">{targetEditShareholder.share_no || targetEditShareholder.share_number}</strong> ({targetEditShareholder.shareholder_name || targetEditShareholder.name}) ರವರ ಅಧಿಕೃತ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ ಮಾಡಲು ಭದ್ರತಾ ಪಿನ್ ನಮೂದಿಸಿ.
                 </p>
                 <p className="text-[10px] text-slate-400">
                   (ಡೀಫಾಲ್ಟ್ ಭದ್ರತಾ ಪಿನ್: <strong className="text-amber-400 font-mono">1234</strong> ಅಥವಾ ಆಡ್ಮಿನ್ ಪಾಸ್‌ವರ್ಡ್)
@@ -1899,7 +1899,7 @@ export default function ShareholderList({ initialShowMerge = false }) {
                       >
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-emerald-400 group-hover:text-sky-400">
-                            #{s.share_no || s.share_number}
+                            {s.share_no || s.share_number}
                           </span>
                           <span className="font-semibold text-slate-200">
                             {s.shareholder_name || s.name}

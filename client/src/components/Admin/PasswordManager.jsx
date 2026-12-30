@@ -687,7 +687,7 @@ export default function PasswordManager() {
                       return (
                         <tr key={sh.id || sh.share_no} className="hover:bg-slate-900/50 transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-emerald-400">
-                            #{sh.share_no}
+                            {sh.share_no}
                           </td>
                           <td className="py-3 px-4 font-semibold text-slate-100">
                             <div>{sh.name}</div>

@@ -2278,7 +2278,7 @@ export default function SugarAllotmentModule() {
                       {/* 7. Share Qty */}
                       <td className="py-2.5 px-3 text-center font-bold text-emerald-400 border-r border-slate-800/60">
                         {isInactive ? (
-                          <span className="text-slate-500 line-through text-xs" title={`ವರ್ಗಾವಣೆಗೊಂಡಿದೆ ➔ #${s.merged_into_share_no || ''}`}>
+                          <span className="text-slate-500 line-through text-xs" title={`ವರ್ಗಾವಣೆಗೊಂಡಿದೆ ➔ ${s.merged_into_share_no || ''}`}>
                             0
                           </span>
                         ) : (
@@ -2947,10 +2947,10 @@ export default function SugarAllotmentModule() {
                 <div className="text-[11.5px] text-slate-300">
                   {singleReceiptLayout === 'grid' ? (
                     <span>
-                      ಸಾಲು 1: <strong className="text-amber-300 font-mono text-xs">#{activeReceiptModal.share_no || activeReceiptModal.id}</strong> <span className="text-white font-bold">{activeReceiptModal.shareholder_name || activeReceiptModal.name}</span>
+                      ಸಾಲು 1: <strong className="text-amber-300 font-mono text-xs">{activeReceiptModal.share_no || activeReceiptModal.id}</strong> <span className="text-white font-bold">{activeReceiptModal.shareholder_name || activeReceiptModal.name}</span>
                       {singleReceiptSecondShareholder && (
                         <span className="ml-2 text-slate-400">
-                          • ಸಾಲು 2: <strong className="text-purple-300 font-mono text-xs">#{singleReceiptSecondShareholder.share_no || singleReceiptSecondShareholder.id}</strong> <span className="text-slate-200 font-bold">{singleReceiptSecondShareholder.shareholder_name || singleReceiptSecondShareholder.name}</span>
+                          • ಸಾಲು 2: <strong className="text-purple-300 font-mono text-xs">{singleReceiptSecondShareholder.share_no || singleReceiptSecondShareholder.id}</strong> <span className="text-slate-200 font-bold">{singleReceiptSecondShareholder.shareholder_name || singleReceiptSecondShareholder.name}</span>
                           {singleReceiptSecondShareholder === activeReceiptModal && <span className="text-[10px] text-amber-400 font-bold ml-1">(ನಕಲು)</span>}
                         </span>
                       )}
@@ -3361,7 +3361,7 @@ export default function SugarAllotmentModule() {
                   <span>🔒 ಶಾಸನಬದ್ಧ 38-ಕಾಲಂಗಳ ತಿದ್ದುಪಡಿ ನಮೂನೆ</span>
                 </div>
                 <p className="text-[11px] text-slate-300">
-                  ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">#{editShareholderModal.share_no}</strong> ({editShareholderModal.shareholder_name || editShareholderModal.name}) ರವರ ಅಧಿಕೃತ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ ಮಾಡಲು ಆಪರೇಟರ್ ಪಿನ್ ನಮೂದಿಸಿ.
+                  ಶೇರು ಸಂಖ್ಯೆ: <strong className="text-emerald-400 font-mono">{editShareholderModal.share_no}</strong> ({editShareholderModal.shareholder_name || editShareholderModal.name}) ರವರ ಅಧಿಕೃತ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ತಿದ್ದುಪಡಿ ಮಾಡಲು ಆಪರೇಟರ್ ಪಿನ್ ನಮೂದಿಸಿ.
                 </p>
                 <p className="text-[10px] text-slate-400">
                   (ಡೀಫಾಲ್ಟ್ ಪಿನ್: <strong className="text-amber-400 font-mono">1234</strong> ಅಥವಾ ಆಡ್ಮಿನ್ ಪಾಸ್‌ವರ್ಡ್)
@@ -3435,7 +3435,7 @@ export default function SugarAllotmentModule() {
             setEditShareholderModal(null);
             setPinVerified(false);
             setPinInput('');
-            showToast(`ಶೇರುದಾರ #${updatedRecord?.share_no || editShareholderModal.share_no} ರವರ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ಮತ್ತು ಇತಿಹಾಸ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ!`, 'success');
+            showToast(`ಶೇರುದಾರ ${updatedRecord?.share_no || editShareholderModal.share_no} ರವರ ಶಾಸನಬದ್ಧ ದಾಖಲೆ ಮತ್ತು ಇತಿಹಾಸ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ!`, 'success');
             await loadInitialData();
           }}
         />

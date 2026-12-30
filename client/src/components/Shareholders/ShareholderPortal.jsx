@@ -137,7 +137,7 @@ export default function ShareholderPortal() {
                 {sh.shareholder_name || sh.name}
               </span>
               <span className="text-[10px] font-mono text-amber-300">
-                #{sh.share_no || sh.share_number}
+                {sh.share_no || sh.share_number}
               </span>
             </div>
 
@@ -209,7 +209,7 @@ export default function ShareholderPortal() {
                 {/* Badges Row */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] sm:text-[11px] font-bold font-mono">
-                    #{sh.share_no || sh.share_number}
+                    {sh.share_no || sh.share_number}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-slate-700 text-[10px] sm:text-[11px] font-semibold">
                     {sh.schedule_cast || 'ಅ - ವರ್ಗ'}
@@ -406,7 +406,7 @@ export default function ShareholderPortal() {
                 <div className="space-y-1.5 text-xs divide-y divide-slate-800/50">
                   <div className="flex justify-between items-center py-1">
                     <span className="text-slate-400">ಶೇರು ಸಂಖ್ಯೆ:</span>
-                    <strong className="text-amber-400 font-mono text-right">#{sh.share_no || sh.share_number}</strong>
+                    <strong className="text-amber-400 font-mono text-right">{sh.share_no || sh.share_number}</strong>
                   </div>
                   <div className="flex justify-between items-center py-1">
                     <span className="text-slate-400">ಒಟ್ಟು ಷೇರುಗಳು:</span>
@@ -591,7 +591,7 @@ export default function ShareholderPortal() {
                         <span className="text-[10.5px] font-mono text-slate-400">{sh.date || sh.reg_date || '19-Sep-96'}</span>
                       </div>
                       <p className="text-[11.5px] text-slate-300 leading-relaxed">
-                        ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿಯಮಿತ, ಮರಗೂರ ಶೇರುದಾರರಾಗಿ #{sh.share_no || sh.share_number} ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಪಾವತಿಸಿದ ಶೇರು ಮೊತ್ತ: ₹{totalAmt.toLocaleString('en-IN')}, ವರ್ಗ: {sh.schedule_cast || 'ಅ - ವರ್ಗ'}, ಪುಸ್ತಕ ಸಂಖ್ಯೆ: {cleanBookNo || '41'}.
+                        ಶ್ರೀ ಭೀಮಾಶಂಕರ ಸಹಕಾರಿ ಸಕ್ಕರೆ ಕಾರ್ಖಾನೆ ನಿಯಮಿತ, ಮರಗೂರ ಶೇರುದಾರರಾಗಿ {sh.share_no || sh.share_number} ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಪಾವತಿಸಿದ ಶೇರು ಮೊತ್ತ: ₹{totalAmt.toLocaleString('en-IN')}, ವರ್ಗ: {sh.schedule_cast || 'ಅ - ವರ್ಗ'}, ಪುಸ್ತಕ ಸಂಖ್ಯೆ: {cleanBookNo || '41'}.
                       </p>
                     </div>
                   </div>
@@ -737,7 +737,7 @@ export default function ShareholderPortal() {
               {/* Member identification on pass */}
               <div className="space-y-1">
                 <div className="font-mono text-sm font-bold text-emerald-400">
-                  ||| ಷೇರು ನಂ: #{sh.share_no || sh.share_number} |||
+                  ||| ಷೇರು ನಂ: {sh.share_no || sh.share_number} |||
                 </div>
                 <h4 className="text-base sm:text-lg font-bold text-slate-100">{sh.shareholder_name || sh.name}</h4>
                 <p className="text-xs text-slate-400">{sh.place || sh.village || '—'}, {sh.circle || '—'}</p>

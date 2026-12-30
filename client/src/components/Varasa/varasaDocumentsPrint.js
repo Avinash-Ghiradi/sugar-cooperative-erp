@@ -116,7 +116,7 @@ export function printVarasaDocumentsChecklist(record = null) {
         <table class="sh-grid">
           <tr>
             <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ<span class="sh-sub">Share No</span></td>
-            <td class="sh-val sh-mono">#${esc(shareNo)}</td>
+            <td class="sh-val sh-mono">${esc(shareNo)}</td>
             <td class="sh-lbl">ನೋಂದಣಿ ದಿನಾಂಕ<span class="sh-sub">Reg. Date</span></td>
             <td class="sh-val sh-mono">${esc(regDate)}</td>
           </tr>
@@ -463,7 +463,7 @@ export function printVarasaDocumentsChecklist(record = null) {
     <div class="footer-row">
       <div class="footer-left">
         <div>ಸೂಚನೆ: ಎಲ್ಲಾ ದಾಖಲೆಗಳೊಂದಿಗೆ ಮೂಲ ಶೇರು ಪತ್ರ / ರಶೀದಿ ತರತಕ್ಕದ್ದು.</div>
-        ${record ? `<div>ಶೇರು ನಂ: #${esc(record.share_no || record.existing_share_number || '—')} • ಮುದ್ರಣ: ${esc(printDate)}</div>` : `<div>ಮುದ್ರಣ ದಿನಾಂಕ: ${esc(printDate)}</div>`}
+        ${record ? `<div>ಶೇರು ನಂ: ${esc(record.share_no || record.existing_share_number || '—')} • ಮುದ್ರಣ: ${esc(printDate)}</div>` : `<div>ಮುದ್ರಣ ದಿನಾಂಕ: ${esc(printDate)}</div>`}
       </div>
       <div class="contact-card">
         <div class="contact-hdr">ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಿ (Contact)</div>

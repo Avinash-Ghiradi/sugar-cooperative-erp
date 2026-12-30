@@ -436,7 +436,7 @@ export default function DailyWorkSummaryModal({ isOpen, onClose, isAutoTriggered
                             </span>
                           </td>
                           <td className="py-2.5 px-3 font-mono font-bold text-amber-300 whitespace-nowrap">
-                            {log.record_id || (log.share_no ? `#${log.share_no}` : (log.target_id ? `#${log.target_id}` : '—'))}
+                            {log.record_id || (log.share_no ? `${log.share_no}` : (log.target_id ? `#${log.target_id}` : '—'))}
                           </td>
                           <td className="py-2.5 px-3 text-center whitespace-nowrap">
                             {log.shares_count ? (
@@ -684,7 +684,7 @@ export default function DailyWorkSummaryModal({ isOpen, onClose, isAutoTriggered
                           {log.action || log.type}
                         </td>
                         <td style={{ border: '1px solid #999', padding: '3.5px', textAlign: 'center', fontWeight: 'bold', color: '#000' }}>
-                          {log.record_id || (log.share_no ? `#${log.share_no}` : '—')}
+                          {log.record_id || (log.share_no ? `${log.share_no}` : '—')}
                         </td>
                         <td style={{ border: '1px solid #999', padding: '3.5px', textAlign: 'center', fontWeight: 'bold', color: '#000' }}>
                           {log.shares_count ? `${log.shares_count}` : '—'}

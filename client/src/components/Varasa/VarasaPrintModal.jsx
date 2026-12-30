@@ -141,10 +141,10 @@ export default function VarasaPrintModal({ isOpen, onClose, varasaData, isNewSub
     try {
       ApiService.logPrintAction({
         documentType: 'ಶೇರು ವಾರಸಾ ಅರ್ಜಿ (Varasa Application)',
-        recordId: `#${transfer?.share_no}`,
+        recordId: `${transfer?.share_no}`,
         shareNo: transfer?.share_no,
         sharesCount: transfer?.no_of_shares || 1,
-        description: `ಶೇರು ವಾರಸಾ ಅರ್ಜಿ ಮುದ್ರಣ: ಶೇರು #${transfer?.share_no} (${transfer?.shareholder_name || ''} ➔ ${transfer?.heir_name || transfer?.varasa_member || ''}) ರ ${transfer?.no_of_shares || 1} ಷೇರುಗಳ ಅಧಿಕೃತ ವಾರಸಾ ಅರ್ಜಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
+        description: `ಶೇರು ವಾರಸಾ ಅರ್ಜಿ ಮುದ್ರಣ: ಶೇರು ${transfer?.share_no} (${transfer?.shareholder_name || ''} ➔ ${transfer?.heir_name || transfer?.varasa_member || ''}) ರ ${transfer?.no_of_shares || 1} ಷೇರುಗಳ ಅಧಿಕೃತ ವಾರಸಾ ಅರ್ಜಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
       });
     } catch (e) {}
     setTimeout(() => {
@@ -1661,7 +1661,7 @@ export default function VarasaPrintModal({ isOpen, onClose, varasaData, isNewSub
             <span className="text-slate-400">
               ವರ್ಗಾವಣೆ ID: <strong className="text-purple-400 font-mono">{v.transfer_id || `VAR-${v.id}`}</strong>
               {' • ಶೇರು ನಂ: '}
-              <strong className="text-emerald-400 font-mono">#{shareNo}</strong>
+              <strong className="text-emerald-400 font-mono">{shareNo}</strong>
               {v.receipt_no ? ` • ರಶೀದಿ: #${v.receipt_no}` : ''}
               {' • ವಾರಸುದಾರರು: '}
               <strong className="text-amber-400 font-mono">{personsCount}</strong>

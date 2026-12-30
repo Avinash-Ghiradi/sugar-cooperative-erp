@@ -54,8 +54,8 @@ export function printShareholderHistoryReport(sh = {}, history = {}) {
           if (evt.details.transferor) extraTags.push(`ವರ್ಗಾವಣೆದಾರರು: <b>${esc(evt.details.transferor)}</b>`);
           if (evt.details.transferee) extraTags.push(`ಪಡೆದವರು: <b>${esc(evt.details.transferee)}</b>`);
           if (evt.details.relationship) extraTags.push(`ಸಂಬಂಧ: ${esc(evt.details.relationship)}`);
-          if (evt.details.combined_share_no_str) extraTags.push(`ವಿಲೀನ ಷೇರುಗಳು: #${esc(evt.details.combined_share_no_str)}`);
-          if (evt.details.merged_into_share_no) extraTags.push(`ವಿಲೀನಗೊಂಡ ಖಾತೆ: #${esc(evt.details.merged_into_share_no)}`);
+          if (evt.details.combined_share_no_str) extraTags.push(`ವಿಲೀನ ಷೇರುಗಳು: ${esc(evt.details.combined_share_no_str)}`);
+          if (evt.details.merged_into_share_no) extraTags.push(`ವಿಲೀನಗೊಂಡ ಖಾತೆ: ${esc(evt.details.merged_into_share_no)}`);
           if (evt.details.tharava_no) extraTags.push(`ಠರಾವು ನಂ: ${esc(evt.details.tharava_no)}`);
           if (evt.details.receipt_no) extraTags.push(`ರಶೀದಿ ನಂ: ${esc(evt.details.receipt_no)}`);
           if (evt.details.total_amount) extraTags.push(`ಮೊತ್ತ: ₹${Number(evt.details.total_amount).toLocaleString('en-IN')}`);
@@ -259,7 +259,7 @@ export function printShareholderHistoryReport(sh = {}, history = {}) {
   </div>
 
   <div class="meta-bar">
-    <span><strong>ಷೇರು ಸಂಖ್ಯೆ:</strong> #${esc(shareNo)}</span>
+    <span><strong>ಷೇರು ಸಂಖ್ಯೆ:</strong> ${esc(shareNo)}</span>
     <span><strong>ಒಟ್ಟು ಘಟನೆಗಳು (Events):</strong> ${timeline.length}</span>
     <span><strong>ಮುದ್ರಣ ದಿನಾಂಕ:</strong> ${esc(printDate)}</span>
   </div>
@@ -268,7 +268,7 @@ export function printShareholderHistoryReport(sh = {}, history = {}) {
   <table class="info-grid">
     <tr>
       <td class="info-lbl">ಷೇರು ನಂ (Share No)</td>
-      <td class="info-val">#${esc(shareNo)} (${esc(sh.book_no || 'B.No: 1')})</td>
+      <td class="info-val">${esc(shareNo)} (${esc(sh.book_no || 'B.No: 1')})</td>
       <td class="info-lbl">ವರ್ಗ (Category)</td>
       <td class="info-val">${esc(category)}</td>
     </tr>

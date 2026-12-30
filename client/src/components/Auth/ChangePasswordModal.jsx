@@ -78,7 +78,7 @@ export default function ChangePasswordModal({ isOpen, onClose, forced = false })
                 {forced ? 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ರಚನೆ ಕಡ್ಡಾಯ (Mandatory Password Change)' : 'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ (Change Password)'}
               </h2>
               <p className="text-[11px] text-slate-400">
-                {user.share_no ? `ಷೇರು ನಂ: #${user.share_no}` : (user.employee_id ? `ಸಿಬ್ಬಂದಿ ಐಡಿ: #${user.employee_id}` : `ಬಳಕೆದಾರ: ${user.username}`)} • {user.name}
+                {user.share_no ? `ಷೇರು ನಂ: ${user.share_no}` : (user.employee_id ? `ಸಿಬ್ಬಂದಿ ಐಡಿ: #${user.employee_id}` : `ಬಳಕೆದಾರ: ${user.username}`)} • {user.name}
               </p>
             </div>
           </div>

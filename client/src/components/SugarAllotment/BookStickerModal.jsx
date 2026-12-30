@@ -628,7 +628,7 @@ export default function BookStickerModal({
                   <div class="sticker-qr-box">
                     <div class="sticker-qr-badge">ಸಾಮಾನ್ಯ ಸಭೆ</div>
                     <img src="${qrUrl}" class="sticker-qr-img" alt="QR" />
-                    <div class="sticker-qr-sub">#${item.shareNo}</div>
+                    <div class="sticker-qr-sub">${item.shareNo}</div>
                   </div>` : ''}
                 </div>
               </div>`;
@@ -1037,7 +1037,7 @@ export default function BookStickerModal({
                             </div>
                           )}
                           <span className="text-[8.5px] font-mono font-bold text-black leading-none">
-                            #{item.shareNo}
+                            {item.shareNo}
                           </span>
                         </div>
                       )}

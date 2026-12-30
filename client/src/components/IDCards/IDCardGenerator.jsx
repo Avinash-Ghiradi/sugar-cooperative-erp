@@ -190,7 +190,7 @@ export default function IDCardGenerator() {
 
   const toggleSelectCard = (sh) => {
     if (isShareholderInactive(sh)) {
-      alert(`ಷೇರು #${sh.share_no} ಖಾತೆಯು ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ (Merged & Inactive - ID Card disabled).`);
+      alert(`ಷೇರು ${sh.share_no} ಖಾತೆಯು ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ (Merged & Inactive - ID Card disabled).`);
       return;
     }
     const shId = sh.shareholder_id || sh.id;
@@ -212,7 +212,7 @@ export default function IDCardGenerator() {
       return;
     }
     try {
-      const ids = selectedCards.map(s => `#${s.share_no || s.share_number}`).join(', ');
+      const ids = selectedCards.map(s => `${s.share_no || s.share_number}`).join(', ');
       ApiService.logPrintAction({
         documentType: 'ಗುರುತಿನ ಚೀಟಿಗಳು (ID Cards Batch)',
         recordId: `${selectedCards.length} ID Cards (${ids})`,
@@ -227,9 +227,9 @@ export default function IDCardGenerator() {
     try {
       ApiService.logPrintAction({
         documentType: 'ಗುರುತಿನ ಚೀಟಿ (ID Card)',
-        recordId: `#${sh.share_no || sh.share_number}`,
+        recordId: `${sh.share_no || sh.share_number}`,
         shareNo: sh.share_no || sh.share_number,
-        description: `ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಣ: ಶೇರುದಾರ #${sh.share_no || sh.share_number} (${sh.shareholder_name || sh.name}) ಅವರ ಸದಸ್ಯತ್ವ ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
+        description: `ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಣ: ಶೇರುದಾರ ${sh.share_no || sh.share_number} (${sh.shareholder_name || sh.name}) ಅವರ ಸದಸ್ಯತ್ವ ಗುರುತಿನ ಚೀಟಿ ಮುದ್ರಿಸಲಾಗಿದೆ.`
       });
     } catch (e) {}
     setTimeout(() => window.print(), 80);
@@ -1098,7 +1098,7 @@ export default function IDCardGenerator() {
                         className="w-4 h-4 accent-emerald-500 rounded cursor-pointer"
                       />
                       <span className={`font-semibold ${selected ? 'text-emerald-400' : 'text-slate-400'}`}>
-                        Share #{sh.share_no || sh.share_number}
+                        Share {sh.share_no || sh.share_number}
                         {(sh.receipt_no || sh.reciept) && (
                           <span className="text-[10px] text-slate-400 font-normal ml-1">
                             (ರಶೀದಿ: {sh.receipt_no || sh.reciept})
@@ -1633,7 +1633,7 @@ export default function IDCardGenerator() {
                   ಸದಸ್ಯರ ಗುರುತಿನ ಚೀಟಿ ಮುನ್ನೋಟ (ID Card Preview)
                 </h3>
                 <p className="text-[11px] text-slate-400">
-                  {previewCard.shareholder_name || previewCard.name} • Share #{previewCard.share_no}
+                  {previewCard.shareholder_name || previewCard.name} • Share {previewCard.share_no}
                 </p>
               </div>
 

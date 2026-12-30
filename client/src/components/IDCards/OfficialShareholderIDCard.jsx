@@ -713,7 +713,7 @@ export default function OfficialShareholderIDCard({
                     {/* Bottom Share Details */}
                     <div className="text-center leading-tight">
                       <div className="text-[8px] font-mono font-black text-emerald-900">
-                        #{shareNo}
+                        {shareNo}
                       </div>
                       <div className="text-[6px] font-extrabold text-slate-900 uppercase">
                         AGM Attendance

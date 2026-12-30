@@ -209,7 +209,7 @@ export default function VarasaTransferModal({
 
   const handleSelectShareholder = (sh) => {
     if (isShareholderInactive(sh)) {
-      if (showToast) showToast(`ಷೇರು #${sh.share_no} ಖಾತೆಯು ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ವಾರಸಾ ವರ್ಗಾವಣೆ ಅಸಾಧ್ಯ (Merged and Inactive account - transfer disabled).`, 'error');
+      if (showToast) showToast(`ಷೇರು ${sh.share_no} ಖಾತೆಯು ವಿಲೀನಗೊಂಡು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. ವಾರಸಾ ವರ್ಗಾವಣೆ ಅಸಾಧ್ಯ (Merged and Inactive account - transfer disabled).`, 'error');
       return;
     }
     const circleInfo = ApiService.resolveCircleForPlace ? ApiService.resolveCircleForPlace(sh.place) : null;
@@ -720,7 +720,7 @@ export default function VarasaTransferModal({
                             <div className="font-bold text-slate-100 flex items-center gap-2">
                               <span>{sh.shareholder_name || sh.name}</span>
                               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800">
-                                Share #{sh.share_no}
+                                Share {sh.share_no}
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-400 mt-0.5 flex gap-3">

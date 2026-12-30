@@ -900,7 +900,7 @@ export default function NewShareholderModule() {
                     <td className="px-3 py-2.5 text-center font-mono font-bold text-emerald-400 border-r border-slate-800/60">
                       {item.share_no ? (
                         <span className="px-2.5 py-0.5 rounded-lg bg-emerald-950/80 border border-emerald-700 text-emerald-300">
-                          #{item.share_no}
+                          {item.share_no}
                         </span>
                       ) : (
                         <span className="text-slate-600 text-[10px]">ಬಾಕಿ (Pending)</span>

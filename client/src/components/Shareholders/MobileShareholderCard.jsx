@@ -72,7 +72,7 @@ export default function MobileShareholderCard({
               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-800 flex items-center gap-1">
                 <XCircle className="w-3 h-3 text-rose-400" />
                 <span>{isEnglish ? 'Inactive' : 'ನಿಷ್ಕ್ರಿಯ'}</span>
-                {sh.merged_into_share_no && <span>➔ #{sh.merged_into_share_no}</span>}
+                {sh.merged_into_share_no && <span>➔ {sh.merged_into_share_no}</span>}
               </span>
             ) : (
               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-800/80 flex items-center gap-1">
@@ -101,7 +101,7 @@ export default function MobileShareholderCard({
             className="font-mono font-bold text-emerald-400 hover:text-emerald-300 hover:underline cursor-pointer text-xs"
             title="Edit record"
           >
-            #{sh.share_no || sh.share_number}
+            {sh.share_no || sh.share_number}
           </span>
         </div>
 
