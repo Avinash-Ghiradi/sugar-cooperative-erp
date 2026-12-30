@@ -100,7 +100,7 @@ export function printVarasaDocumentsChecklist(record = null) {
   const docs = [
     'ಮರಣ ಪ್ರಮಾಣ ಪತ್ರ',
     'ಉತ್ತರ ಜೀವತ ಪ್ರಮಾಣ ಪತ್ರ',
-    'ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪತ್ರ, 1 - ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು',
+    'ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪ್ರತಿ ಮತ್ತು ಪ್ರತಿಯೊಬ್ಬರ ಪಾಸ್-ಪೊರ್ಟ ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು',
     'ವಾರಸಾ ಮಾಡಿಕೊಳ್ಳುವವರ ಪೋಟೋ – 06',
     'ಜಮೀನ ಪಾಣಿ ಉತಾರಿ',
     'ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವದ ಪ್ರವೇಶ ಫೀ – 570 /- ತುಂಬಬೇಕು ಮತ್ತು ರಸೀದಿ ಪಡೆದುಕೊಳ್ಳಬೇಕು'
@@ -295,15 +295,7 @@ export function printVarasaDocumentsChecklist(record = null) {
     .doc-table tr:first-child td { border-top: none; }
     .doc-table td:last-child { border-right: none; }
     .col-sl { width: 8%; text-align: center; font-weight: 800; font-size: 12.5px; }
-    .col-txt { width: 80%; }
-    .col-chk { width: 12%; text-align: center; }
-    .chk-box {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 1.5px solid #0f172a;
-      border-radius: 3px;
-    }
+    .col-txt { width: 92%; }
 
     /* Timing Banner */
     .timing-box {
@@ -392,8 +384,7 @@ export function printVarasaDocumentsChecklist(record = null) {
           <thead>
             <tr>
               <th style="width:8%;">ಕ್ರ.ಸಂ.</th>
-              <th style="width:80%;text-align:left;">ದಾಖಲೆಯ ವಿವರ (Document Description)</th>
-              <th style="width:12%;">ದೃಢೀಕರಣ</th>
+              <th style="width:92%;text-align:left;">ದಾಖಲೆಯ ವಿವರ (Document Description)</th>
             </tr>
           </thead>
           <tbody>
@@ -401,7 +392,6 @@ export function printVarasaDocumentsChecklist(record = null) {
               <tr>
                 <td class="col-sl">${i + 1})</td>
                 <td class="col-txt">${esc(txt)}</td>
-                <td class="col-chk"><span class="chk-box"></span></td>
               </tr>
             `).join('')}
           </tbody>
