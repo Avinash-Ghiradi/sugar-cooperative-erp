@@ -1,6 +1,62 @@
 import { getCompanyLogo, DEFAULT_LOGO_PATH } from '../../services/organizationService';
 import { getShareholderSharesCount } from '../../services/api';
-import { openPrintDialog, COOP_HANDSHAKE_BASE64, getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
+import { COOP_HANDSHAKE_BASE64, getAbsoluteAssetUrl } from '../SugarAllotment/sugarReceiptPrint';
+
+function printInPlace(html) {
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.style.visibility = 'hidden';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow?.document;
+  if (!doc) {
+    iframe.remove();
+    return;
+  }
+
+  doc.open();
+  doc.write(html);
+  doc.close();
+
+  let printed = false;
+  const cleanup = () => {
+    setTimeout(() => {
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 500);
+  };
+
+  const triggerPrint = () => {
+    if (printed) return;
+    printed = true;
+    try {
+      const win = iframe.contentWindow;
+      if (!win) return;
+      win.onafterprint = cleanup;
+      win.focus();
+      win.print();
+      // Fallback cleanup if onafterprint does not fire
+      setTimeout(cleanup, 120000);
+    } catch (e) {
+      console.error('In-place print failed:', e);
+      cleanup();
+    }
+  };
+
+  const win = iframe.contentWindow;
+  if (win?.document?.fonts?.ready) {
+    win.document.fonts.ready
+      .then(() => setTimeout(triggerPrint, 350))
+      .catch(() => setTimeout(triggerPrint, 600));
+  } else {
+    iframe.onload = () => setTimeout(triggerPrint, 450);
+    setTimeout(triggerPrint, 1000);
+  }
+}
 
 function esc(val) {
   return String(val ?? '')
@@ -399,7 +455,7 @@ export function printVarasaDocumentsChecklist(record = null) {
       </div>
 
       <div class="timing-box">
-        <div>ದೂರವಾಣಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ: ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5:00 ವರೆಗೆ</div>
+        <div>ಕಛೇರಿ ಹಾಗೂ ದೂರವಾಣಿ ಕರೆಗಳಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ: ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5:00 ವರೆಗೆ</div>
         <div>(ಸರ್ಕಾರಿ ಮತ್ತು ಕಾರ್ಖಾನೆಯ ರಜೆ ದಿನಗಳನ್ನು ಹೊರತುಪಡಿಸಿ)</div>
       </div>
     </div>
@@ -422,5 +478,5 @@ export function printVarasaDocumentsChecklist(record = null) {
 </body>
 </html>`;
 
-  openPrintDialog(html);
+  printInPlace(html);
 }
