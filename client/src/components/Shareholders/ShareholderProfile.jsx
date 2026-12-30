@@ -103,6 +103,14 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
   const [savingIdDetails, setSavingIdDetails] = useState(false);
   const [idDetailsConfirmed, setIdDetailsConfirmed] = useState(false);
   const [showIdConfirmModal, setShowIdConfirmModal] = useState(false);
+  const [verifiedIdFields, setVerifiedIdFields] = useState({});
+
+  const toggleFieldVerified = (fieldKey) => {
+    setVerifiedIdFields(prev => {
+      const next = { ...prev, [fieldKey]: !prev[fieldKey] };
+      return next;
+    });
+  };
 
   const openIdDetailsEditor = () => {
     const currentSh = profile?.shareholder;
@@ -131,27 +139,20 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
     const targetId = currentSh.shareholder_id || currentSh.id;
     setSavingIdDetails(true);
     try {
+      const trimmedName = String(idEditForm.shareholder_name || '').trim().slice(0, 10);
       const updatedSh = {
         ...currentSh,
-        share_no: String(idEditForm.share_no || '').trim(),
-        share_number: String(idEditForm.share_no || '').trim(),
         schedule_cast: idEditForm.schedule_cast,
-        shareholder_name: String(idEditForm.shareholder_name || '').trim(),
-        name: String(idEditForm.shareholder_name || '').trim(),
+        shareholder_name: trimmedName,
+        name: trimmedName,
         place: String(idEditForm.place || '').trim(),
         village_name: String(idEditForm.place || '').trim(),
         taluk: String(idEditForm.taluk || '').trim(),
         district: String(idEditForm.district || '').trim(),
-        book_no: String(idEditForm.book_no || '').trim(),
-        reg_date: String(idEditForm.reg_date || '').trim(),
-        registration_date: String(idEditForm.reg_date || '').trim(),
-        receipt_no: String(idEditForm.receipt_no || '').trim(),
         aadhaar_no: String(idEditForm.aadhaar_no || '').trim(),
         aadhar_no: String(idEditForm.aadhaar_no || '').trim(),
         mobile: String(idEditForm.mobile || '').trim(),
-        mobile_no: String(idEditForm.mobile || '').trim(),
-        no_of_shares: Number(idEditForm.no_of_shares) || 1,
-        number_of_shares: Number(idEditForm.no_of_shares) || 1
+        mobile_no: String(idEditForm.mobile || '').trim()
       };
       await ApiService.updateShareholder(targetId, updatedSh);
       setProfile(prev => (prev ? { ...prev, shareholder: updatedSh } : prev));
@@ -956,62 +957,69 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
 
                 {!editingIdDetails ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs">
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಶೇರು ನಂ (Share No)</div>
-                      <div className="font-mono font-bold text-emerald-400 mt-0.5">{sh.share_no || sh.share_number || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ವರ್ಗ (Category)</div>
-                      <div className="font-bold text-slate-200 mt-0.5">{sh.schedule_cast || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80 col-span-2">
-                      <div className="text-[10px] text-slate-400">ಸದಸ್ಯರ ಹೆಸರು (Member Name)</div>
-                      <div className="font-bold text-slate-100 mt-0.5">{sh.shareholder_name || sh.name || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಸ್ಥಳ / ಗ್ರಾಮ (Place)</div>
-                      <div className="font-semibold text-slate-200 mt-0.5">{sh.place || sh.village_name || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ತಾಲೂಕು (Taluk)</div>
-                      <div className="font-semibold text-slate-200 mt-0.5">{sh.taluk || 'ಚಡಚಣ'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಜಿಲ್ಲೆ (District)</div>
-                      <div className="font-semibold text-slate-200 mt-0.5">{sh.district || 'ವಿಜಯಪುರ'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಪುಸ್ತಕ ನಂ (Book No)</div>
-                      <div className="font-mono font-semibold text-sky-400 mt-0.5">{sh.book_no || 'B.No: 1'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date)</div>
-                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.reg_date || sh.registration_date || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ರಶೀದಿ ನಂ (Receipt No)</div>
-                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.receipt_no || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಆಧಾರ್ ನಂ (Aadhaar)</div>
-                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.aadhaar_no || sh.aadhar_no || '—'}</div>
-                    </div>
-                    <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                      <div className="text-[10px] text-slate-400">ಮೊಬೈಲ್ ನಂ (Mobile)</div>
-                      <div className="font-mono font-semibold text-slate-200 mt-0.5">{sh.mobile || sh.mobile_no || '—'}</div>
-                    </div>
+                    {[
+                      { key: 'share_no', label: 'ಶೇರು ನಂ (Share No)', val: sh.share_no || sh.share_number || '—', mono: true, color: 'text-emerald-400' },
+                      { key: 'schedule_cast', label: 'ವರ್ಗ (Category)', val: sh.schedule_cast || '—' },
+                      { key: 'shareholder_name', label: 'ಸದಸ್ಯರ ಹೆಸರು (Member Name)', val: sh.shareholder_name || sh.name || '—', span2: true },
+                      { key: 'place', label: 'ಸ್ಥಳ / ಗ್ರಾಮ (Place)', val: sh.place || sh.village_name || '—' },
+                      { key: 'taluk', label: 'ತಾಲೂಕು (Taluk)', val: sh.taluk || 'ಚಡಚಣ' },
+                      { key: 'district', label: 'ಜಿಲ್ಲೆ (District)', val: sh.district || 'ವಿಜಯಪುರ' },
+                      { key: 'book_no', label: 'ಪುಸ್ತಕ ನಂ (Book No)', val: sh.book_no || 'B.No: 1', mono: true, color: 'text-sky-400' },
+                      { key: 'reg_date', label: 'ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date)', val: sh.reg_date || sh.registration_date || '—', mono: true },
+                      { key: 'receipt_no', label: 'ರಶೀದಿ ನಂ (Receipt No)', val: sh.receipt_no || '—', mono: true },
+                      { key: 'aadhaar_no', label: 'ಆಧಾರ್ ನಂ (Aadhaar)', val: sh.aadhaar_no || sh.aadhar_no || '—', mono: true },
+                      { key: 'mobile', label: 'ಮೊಬೈಲ್ ನಂ (Mobile)', val: sh.mobile || sh.mobile_no || '—', mono: true },
+                      { key: 'no_of_shares', label: 'ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares)', val: sh.no_of_shares || sh.number_of_shares || 1, mono: true }
+                    ].map((f) => {
+                      const isOk = !!verifiedIdFields[f.key] || idDetailsConfirmed;
+                      return (
+                        <div
+                          key={f.key}
+                          onClick={() => toggleFieldVerified(f.key)}
+                          className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            f.span2 ? 'col-span-2' : ''
+                          } ${
+                            isOk
+                              ? 'bg-emerald-950/35 border-emerald-500/60'
+                              : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'
+                          }`}
+                          title="ಸರಿಯಾಗಿದ್ದರೆ ರೈಟ್ ಮಾರ್ಕ್ ಕ್ಲಿಕ್ ಮಾಡಿ (Click right mark to confirm)"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[10px] text-slate-400 truncate">{f.label}</div>
+                            <div className={`mt-0.5 truncate ${f.mono ? 'font-mono font-bold' : 'font-bold'} ${f.color || 'text-slate-100'}`}>
+                              {f.val}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleFieldVerified(f.key);
+                            }}
+                            aria-label={`Confirm ${f.label}`}
+                            className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer ${
+                              isOk
+                                ? 'bg-emerald-500 border-emerald-400 text-white shadow-sm shadow-emerald-900'
+                                : 'bg-slate-900 border-slate-600 text-slate-500 hover:border-emerald-500/60 hover:text-emerald-400'
+                            }`}
+                          >
+                            <span className="text-xs font-extrabold leading-none">✓</span>
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <form onSubmit={handleSaveIdDetails} className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ಶೇರು ನಂ (Share No)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">🔒 ಶೇರು ನಂ (Share No - Locked)</label>
                         <input
                           type="text"
                           value={idEditForm.share_no || ''}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, share_no: e.target.value }))}
-                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
-                          required
+                          disabled
+                          className="w-full px-3 py-1.5 bg-slate-900/60 border border-slate-800 rounded-xl text-slate-400 font-mono cursor-not-allowed"
                         />
                       </div>
                       <div>
@@ -1024,11 +1032,14 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ಸದಸ್ಯರ ಹೆಸರು (Member Name)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">
+                          ಸದಸ್ಯರ ಹೆಸರು (Member Name) <span className="text-amber-400 font-mono">({(idEditForm.shareholder_name || '').length}/10 max)</span>
+                        </label>
                         <input
                           type="text"
-                          value={idEditForm.shareholder_name || ''}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, shareholder_name: e.target.value }))}
+                          maxLength={10}
+                          value={(idEditForm.shareholder_name || '').slice(0, 10)}
+                          onChange={e => setIdEditForm(prev => ({ ...prev, shareholder_name: e.target.value.slice(0, 10) }))}
                           className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100"
                           required
                         />
@@ -1061,30 +1072,30 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ಪುಸ್ತಕ ನಂ (Book No)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">🔒 ಪುಸ್ತಕ ನಂ (Book No - Locked)</label>
                         <input
                           type="text"
                           value={idEditForm.book_no || ''}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, book_no: e.target.value }))}
-                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                          disabled
+                          className="w-full px-3 py-1.5 bg-slate-900/60 border border-slate-800 rounded-xl text-slate-400 font-mono cursor-not-allowed"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">🔒 ನೋಂದಣಿ ದಿನಾಂಕ (Reg Date - Locked)</label>
                         <input
                           type="text"
                           value={idEditForm.reg_date || ''}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, reg_date: e.target.value }))}
-                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                          disabled
+                          className="w-full px-3 py-1.5 bg-slate-900/60 border border-slate-800 rounded-xl text-slate-400 font-mono cursor-not-allowed"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ರಶೀದಿ ನಂ (Receipt No)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">🔒 ರಶೀದಿ ನಂ (Receipt No - Locked)</label>
                         <input
                           type="text"
                           value={idEditForm.receipt_no || ''}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, receipt_no: e.target.value }))}
-                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                          disabled
+                          className="w-full px-3 py-1.5 bg-slate-900/60 border border-slate-800 rounded-xl text-slate-400 font-mono cursor-not-allowed"
                         />
                       </div>
                       <div>
@@ -1106,13 +1117,12 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400 mb-1">ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares)</label>
+                        <label className="block text-[10px] text-slate-400 mb-1">🔒 ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares - Locked)</label>
                         <input
                           type="number"
-                          min="0"
                           value={idEditForm.no_of_shares ?? 1}
-                          onChange={e => setIdEditForm(prev => ({ ...prev, no_of_shares: e.target.value }))}
-                          className="w-full px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-mono"
+                          disabled
+                          className="w-full px-3 py-1.5 bg-slate-900/60 border border-slate-800 rounded-xl text-slate-400 font-mono cursor-not-allowed"
                         />
                       </div>
                     </div>
