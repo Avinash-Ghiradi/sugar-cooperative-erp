@@ -53,40 +53,40 @@ export function printVarasaDocumentsChecklist(record = null) {
 
     shareholderBoxHtml = `
       <div class="sh-box">
-        <div class="sh-box-title">ಶೇರುದಾರರ / ವಾರಸಾ ಅರ್ಜಿ ವಿವರ (Shareholder Details)</div>
+        <div class="sh-box-title">ಶೇರುದಾರರ / ವಾರಸಾ ಅರ್ಜಿ ವಿವರ • SHAREHOLDER DETAILS</div>
         <table class="sh-grid">
           <tr>
-            <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ (Share No)</td>
-            <td class="sh-val">#${esc(shareNo)}</td>
-            <td class="sh-lbl">ನೋಂದಣಿ ದಿನಾಂಕ (Reg. Date)</td>
-            <td class="sh-val">${esc(regDate)}</td>
+            <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ<span class="sh-sub">Share No</span></td>
+            <td class="sh-val sh-mono">#${esc(shareNo)}</td>
+            <td class="sh-lbl">ನೋಂದಣಿ ದಿನಾಂಕ<span class="sh-sub">Reg. Date</span></td>
+            <td class="sh-val sh-mono">${esc(regDate)}</td>
           </tr>
           <tr>
-            <td class="sh-lbl">ಮೂಲ ಶೇರುದಾರರು</td>
+            <td class="sh-lbl">ಮೂಲ ಶೇರುದಾರರು<span class="sh-sub">Shareholder Name</span></td>
             <td class="sh-val">${esc(shName)}</td>
-            <td class="sh-lbl">ಮೂಲ ಸ್ಥಳ (Village)</td>
+            <td class="sh-lbl">ಮೂಲ ಸ್ಥಳ<span class="sh-sub">Village / Place</span></td>
             <td class="sh-val">${esc(shPlace)}</td>
           </tr>
           <tr>
-            <td class="sh-lbl">ಷೇರುಗಳ ಸಂಖ್ಯೆ (Shares)</td>
-            <td class="sh-val">${esc(sharesCount)}</td>
-            <td class="sh-lbl">ಒಟ್ಟು ಮೊತ್ತ (Amount)</td>
-            <td class="sh-val">₹ ${totalAmt.toLocaleString('en-IN')}</td>
+            <td class="sh-lbl">ಷೇರುಗಳ ಸಂಖ್ಯೆ<span class="sh-sub">No. of Shares</span></td>
+            <td class="sh-val sh-mono">${esc(sharesCount)}</td>
+            <td class="sh-lbl">ಒಟ್ಟು ಮೊತ್ತ<span class="sh-sub">Total Amount</span></td>
+            <td class="sh-val sh-mono">₹ ${totalAmt.toLocaleString('en-IN')}</td>
           </tr>
           ${heirName ? `
           <tr>
-            <td class="sh-lbl">ವಾರಸುದಾರರ ಹೆಸರು</td>
+            <td class="sh-lbl">ವಾರಸುದಾರರ ಹೆಸರು<span class="sh-sub">Applicant / Heir</span></td>
             <td class="sh-val">${esc(heirName)}${heirRel ? ` (${esc(heirRel)})` : ''}</td>
-            <td class="sh-lbl">ಸ್ಥಳ & ತಾಲೂಕು</td>
+            <td class="sh-lbl">ಸ್ಥಳ & ತಾಲೂಕು<span class="sh-sub">Place & Taluk</span></td>
             <td class="sh-val">${esc(heirPlace)}, ತಾ॥ ${esc(heirTaluk)}</td>
           </tr>
           ` : ''}
           ${(mobile || appId) ? `
           <tr>
-            <td class="sh-lbl">ರಶೀದಿ / ಅರ್ಜಿ ನಂ</td>
-            <td class="sh-val">${esc(appId || '—')}</td>
-            <td class="sh-lbl">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</td>
-            <td class="sh-val">${esc(mobile || '—')}</td>
+            <td class="sh-lbl">ರಶೀದಿ / ಅರ್ಜಿ ನಂ<span class="sh-sub">Receipt / App No</span></td>
+            <td class="sh-val sh-mono">${esc(appId || '—')}</td>
+            <td class="sh-lbl">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ<span class="sh-sub">Mobile No</span></td>
+            <td class="sh-val sh-mono">${esc(mobile || '—')}</td>
           </tr>
           ` : ''}
         </table>
@@ -163,29 +163,58 @@ export function printVarasaDocumentsChecklist(record = null) {
       padding-bottom: 4px;
     }
 
-    /* Optional Shareholder Box */
+    /* Optional Shareholder Box — Neat Executive Card */
     .sh-box {
-      border: 1.5px solid #000;
+      border: 1.5px solid #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
       margin-bottom: 16px;
     }
     .sh-box-title {
-      background: #e2e8f0;
-      border-bottom: 1.5px solid #000;
-      padding: 4px 10px;
-      font-size: 12px;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid #1e293b;
+      padding: 6px 12px;
+      font-size: 11.5px;
       font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.3px;
     }
     .sh-grid {
       width: 100%;
       border-collapse: collapse;
     }
     .sh-grid td {
-      border: 1px solid #000;
-      padding: 5px 8px;
-      font-size: 12px;
+      border-top: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      vertical-align: middle;
     }
-    .sh-lbl { font-weight: 700; background: #f8fafc; width: 22%; }
-    .sh-val { font-weight: 800; width: 28%; }
+    .sh-grid tr:first-child td { border-top: none; }
+    .sh-grid td:last-child { border-right: none; }
+    .sh-lbl {
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #1e293b;
+      background: #f8fafc;
+      width: 23%;
+      line-height: 1.25;
+    }
+    .sh-sub {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-top: 1px;
+    }
+    .sh-val {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #000000;
+      width: 27%;
+    }
+    .sh-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     /* Checklist Box */
     .checklist-card {
