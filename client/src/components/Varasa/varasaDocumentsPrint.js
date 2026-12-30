@@ -25,10 +25,10 @@ function formatRegDate(val) {
 }
 
 /**
- * Prints a neat, official A4 Portrait "ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು"
- * notice & checklist sheet.
+ * Prints a neat, executive A4 Portrait "ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು"
+ * notice & checklist sheet using Google Anek Kannada font.
  * - Common for all when `record` is null.
- * - Includes particular shareholder/applicant details box when `record` is provided.
+ * - Includes particular shareholder/applicant details card when `record` is provided.
  */
 export function printVarasaDocumentsChecklist(record = null) {
   const logoSrc = getAbsoluteAssetUrl(getCompanyLogo() || DEFAULT_LOGO_PATH);
@@ -52,8 +52,11 @@ export function printVarasaDocumentsChecklist(record = null) {
     const totalAmt = Number(record.total_amount || record.share_value || record.receipt_amount || 0);
 
     shareholderBoxHtml = `
-      <div class="sh-box">
-        <div class="sh-box-title">ಶೇರುದಾರರ / ವಾರಸಾ ಅರ್ಜಿ ವಿವರ • SHAREHOLDER DETAILS</div>
+      <div class="card-section">
+        <div class="card-hdr">
+          <span>ಶೇರುದಾರರ / ವಾರಸಾ ಅರ್ಜಿ ವಿವರ</span>
+          <span class="card-hdr-en">SHAREHOLDER DETAILS</span>
+        </div>
         <table class="sh-grid">
           <tr>
             <td class="sh-lbl">ಷೇರು ಸಂಖ್ಯೆ<span class="sh-sub">Share No</span></td>
@@ -94,95 +97,145 @@ export function printVarasaDocumentsChecklist(record = null) {
     `;
   }
 
+  const docs = [
+    'ಮರಣ ಪ್ರಮಾಣ ಪತ್ರ',
+    'ಉತ್ತರ ಜೀವತ ಪ್ರಮಾಣ ಪತ್ರ',
+    'ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪತ್ರ, 1 - ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು',
+    'ವಾರಸಾ ಮಾಡಿಕೊಳ್ಳುವವರ ಪೋಟೋ – 06',
+    'ಜಮೀನ ಪಾಣಿ ಉತಾರಿ',
+    'ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವದ ಪ್ರವೇಶ ಫೀ – 570 /- ತುಂಬಬೇಕು ಮತ್ತು ರಸೀದಿ ಪಡೆದುಕೊಳ್ಳಬೇಕು'
+  ];
+
   const html = `<!DOCTYPE html>
 <html lang="kn">
 <head>
   <meta charset="UTF-8" />
   <title>Varasa_Documents_Checklist${record ? `_${esc(record.share_no || '')}` : ''}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     @page {
       size: A4 portrait;
-      margin: 12mm 14mm;
+      margin: 11mm 13mm;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Noto Sans Kannada', 'Anek Kannada', sans-serif;
+      font-family: 'Anek Kannada', 'Noto Sans Kannada', sans-serif;
       background: #ffffff;
-      color: #000000;
+      color: #0f172a;
       margin: 0;
       padding: 0;
-      line-height: 1.5;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .page-frame {
-      border: 2px solid #000;
-      padding: 14px 18px 18px 18px;
-      min-height: 266mm;
+      border: 2px solid #0f172a;
+      border-radius: 6px;
+      padding: 16px 20px;
+      min-height: 270mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
+
     /* Official Dual-Emblem Statutory Header */
     .hdr-box {
-      border: 2px solid #000;
-      margin-bottom: 14px;
+      border: 1.5px solid #0f172a;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 16px;
     }
     .hdr-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
-      gap: 10px;
+      padding: 10px 14px;
+      gap: 12px;
+      background: #ffffff;
     }
-    .hdr-logo { width: 64px; height: 64px; object-fit: contain; }
+    .hdr-logo { width: 62px; height: 62px; object-fit: contain; flex-shrink: 0; }
     .hdr-center { flex: 1; text-align: center; }
-    .hdr-kn { font-size: 20px; font-weight: 800; line-height: 1.25; }
-    .hdr-en { font-size: 10px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+    .hdr-kn {
+      font-size: 21px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.25;
+    }
+    .hdr-en {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 1.1px;
+      margin-top: 2px;
+    }
     .hdr-sub {
-      border-top: 1.5px solid #000;
+      border-top: 1.5px solid #0f172a;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 14px;
+      padding: 5px 14px;
       font-size: 13px;
-      font-weight: 800;
-      background: #f8fafc;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
     }
-    .hdr-dept { font-size: 15px; font-weight: 800; }
+    .hdr-dept {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
 
-    /* Document Title Banner */
+    /* Title Banner */
     .doc-title-wrap {
       text-align: center;
-      margin: 10px 0 16px 0;
+      margin: 6px 0 16px 0;
     }
     .doc-title {
       display: inline-block;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
-      border-bottom: 2px solid #000;
-      padding-bottom: 4px;
+      color: #000000;
+      padding: 4px 18px;
+      border-bottom: 2px solid #0f172a;
+    }
+    .doc-subtitle {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 1.2px;
+      margin-top: 4px;
+      text-transform: uppercase;
     }
 
-    /* Optional Shareholder Box — Neat Executive Card */
-    .sh-box {
-      border: 1.5px solid #1e293b;
-      border-radius: 6px;
+    /* Shared Card Section */
+    .card-section {
+      border: 1.5px solid #0f172a;
+      border-radius: 5px;
       overflow: hidden;
       margin-bottom: 16px;
     }
-    .sh-box-title {
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #f1f5f9;
-      border-bottom: 1.5px solid #1e293b;
+      border-bottom: 1.5px solid #0f172a;
       padding: 6px 12px;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #0f172a;
-      letter-spacing: 0.3px;
     }
-    .sh-grid {
-      width: 100%;
-      border-collapse: collapse;
+    .card-hdr-en {
+      font-size: 9px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.8px;
     }
+
+    /* Shareholder Grid */
+    .sh-grid { width: 100%; border-collapse: collapse; }
     .sh-grid td {
       border-top: 1px solid #cbd5e1;
       border-right: 1px solid #cbd5e1;
@@ -193,11 +246,11 @@ export function printVarasaDocumentsChecklist(record = null) {
     .sh-grid td:last-child { border-right: none; }
     .sh-lbl {
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 12px;
       color: #1e293b;
       background: #f8fafc;
       width: 23%;
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .sh-sub {
       display: block;
@@ -209,80 +262,98 @@ export function printVarasaDocumentsChecklist(record = null) {
       margin-top: 1px;
     }
     .sh-val {
-      font-weight: 800;
-      font-size: 12.5px;
+      font-weight: 700;
+      font-size: 13px;
       color: #000000;
       width: 27%;
     }
-    .sh-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sh-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
 
-    /* Checklist Box */
-    .checklist-card {
-      border: 1.5px solid #000;
-      padding: 16px 18px;
-      background: #ffffff;
+    /* Documents Checklist Table */
+    .doc-table { width: 100%; border-collapse: collapse; }
+    .doc-table th {
+      background: #f8fafc;
+      border-bottom: 1.5px solid #0f172a;
+      border-right: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
     }
-    .list-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 9px 0;
-      border-bottom: 1px dashed #cbd5e1;
+    .doc-table th:last-child { border-right: none; }
+    .doc-table td {
+      border-top: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      padding: 10px 12px;
       font-size: 15.5px;
       font-weight: 600;
-      line-height: 1.65;
+      color: #000000;
+      vertical-align: middle;
+      line-height: 1.55;
     }
-    .list-item:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
+    .doc-table tr:first-child td { border-top: none; }
+    .doc-table td:last-child { border-right: none; }
+    .col-sl { width: 8%; text-align: center; font-weight: 800; font-size: 15px; }
+    .col-txt { width: 80%; }
+    .col-chk { width: 12%; text-align: center; }
     .chk-box {
-      width: 16px;
-      height: 16px;
-      border: 1.8px solid #000;
-      margin-top: 4px;
-      flex-shrink: 0;
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      border: 1.6px solid #0f172a;
+      border-radius: 3px;
     }
-    .item-num {
-      min-width: 24px;
-      font-weight: 800;
-    }
-    .item-txt { flex: 1; }
 
-    /* Timing Note */
+    /* Timing Banner */
     .timing-box {
       text-align: center;
       font-size: 14.5px;
       font-weight: 700;
-      margin: 22px 0 18px 0;
+      color: #0f172a;
+      margin: 14px 0 18px 0;
       padding: 10px 14px;
-      border: 1.5px dashed #000;
+      border: 1.5px dashed #334155;
+      border-radius: 5px;
       background: #f8fafc;
-      line-height: 1.75;
+      line-height: 1.7;
     }
 
-    /* Footer Contact Box */
+    /* Bottom Footer & Contact Card */
     .footer-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: 12px;
-      padding-top: 10px;
+      gap: 16px;
+      border-top: 1.5px solid #cbd5e1;
+      padding-top: 12px;
     }
-    .footer-note {
+    .footer-left {
       font-size: 11px;
-      color: #334155;
+      color: #475569;
       font-weight: 600;
+      line-height: 1.6;
     }
-    .contact-box {
-      border: 1.5px solid #000;
-      padding: 8px 14px;
-      background: #f8fafc;
-      text-align: left;
+    .contact-card {
+      border: 1.5px solid #0f172a;
+      border-radius: 5px;
+      overflow: hidden;
+      min-width: 245px;
+    }
+    .contact-hdr {
+      background: #f1f5f9;
+      border-bottom: 1px solid #0f172a;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .contact-body {
+      padding: 7px 12px;
       font-size: 14px;
       font-weight: 700;
-      line-height: 1.7;
-      min-width: 235px;
+      color: #000000;
+      line-height: 1.6;
     }
   </style>
 </head>
@@ -307,58 +378,54 @@ export function printVarasaDocumentsChecklist(record = null) {
 
       <div class="doc-title-wrap">
         <div class="doc-title">ಶೇರು ವರಸಾ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳು</div>
+        <div class="doc-subtitle">Required Documents Checklist for Share Varasa Transfer</div>
       </div>
 
       ${shareholderBoxHtml}
 
-      <div class="checklist-card">
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">1)</span>
-          <span class="item-txt">ಮರಣ ಪ್ರಮಾಣ ಪತ್ರ</span>
+      <div class="card-section">
+        <div class="card-hdr">
+          <span>ಅಗತ್ಯ ದಾಖಲೆಗಳ ಪಟ್ಟಿ (Documents Checklist)</span>
+          <span class="card-hdr-en">MANDATORY ENCLOSURES</span>
         </div>
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">2)</span>
-          <span class="item-txt">ಉತ್ತರ ಜೀವತ ಪ್ರಮಾಣ ಪತ್ರ</span>
-        </div>
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">3)</span>
-          <span class="item-txt">ಉತ್ತರ ಜೀವತದಲ್ಲಿ ಇರುವ ಎಲ್ಲರ ಆಧಾರ ಕಾರ್ಡ ಜಿರಾಕ್ಸ ಪತ್ರ, 1 - ಪೋಟೋ ಹಾಗೂ ಎಲ್ಲರೂ ಕಛೇರಿಯ ಸಮಕ್ಷಮದಲ್ಲಿ ಅರ್ಜಿ ಮೇಲೆ ಸಹಿ ಮಾಡತಕ್ಕದು</span>
-        </div>
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">4)</span>
-          <span class="item-txt">ವಾರಸಾ ಮಾಡಿಕೊಳ್ಳುವವರ ಪೋಟೋ – 06</span>
-        </div>
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">5)</span>
-          <span class="item-txt">ಜಮೀನ ಪಾಣಿ ಉತಾರಿ</span>
-        </div>
-        <div class="list-item">
-          <div class="chk-box"></div>
-          <span class="item-num">6)</span>
-          <span class="item-txt">ನಾಮಿನಲ್ ಸದಸ್ಯತ್ವದ ಪ್ರವೇಶ ಫೀ – 570 /- ತುಂಬಬೇಕು ಮತ್ತು ರಸೀದಿ ಪಡೆದುಕೊಳ್ಳಬೇಕು</span>
-        </div>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th style="width:8%;">ಕ್ರ.ಸಂ.</th>
+              <th style="width:80%;text-align:left;">ದಾಖಲೆಯ ವಿವರ (Document Description)</th>
+              <th style="width:12%;">ದೃಢೀಕರಣ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${docs.map((txt, i) => `
+              <tr>
+                <td class="col-sl">${i + 1})</td>
+                <td class="col-txt">${esc(txt)}</td>
+                <td class="col-chk"><span class="chk-box"></span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
       </div>
 
       <div class="timing-box">
-        <div>ದೂರವಾಣಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5 ವರಗೆ</div>
-        <div>ಮತ್ತು ರಜೆ ದಿನಗಳನ್ನು ಹೊರತು ಪಡಿಸಿ</div>
+        <div>ದೂರವಾಣಿಗೆ ಸಂಪರ್ಕಿಸುವ ಸಮಯ: ಮುಂಜಾನೆ 10:30 ರಿಂದ ಸಾಯಂಕಾಲ 5:00 ವರೆಗೆ</div>
+        <div>(ಸರ್ಕಾರಿ ಮತ್ತು ಕಾರ್ಖಾನೆಯ ರಜೆ ದಿನಗಳನ್ನು ಹೊರತುಪಡಿಸಿ)</div>
       </div>
     </div>
 
     <div class="footer-row">
-      <div class="footer-note">
-        ${record ? `ಶೇರು ನಂ: #${esc(record.share_no || record.existing_share_number || '—')} • ` : ''}ದಿನಾಂಕ: ${esc(printDate)}
+      <div class="footer-left">
+        <div>ಸೂಚನೆ: ಎಲ್ಲಾ ದಾಖಲೆಗಳೊಂದಿಗೆ ಮೂಲ ಶೇರು ಪತ್ರ / ರಶೀದಿ ತರತಕ್ಕದ್ದು.</div>
+        ${record ? `<div>ಶೇರು ನಂ: #${esc(record.share_no || record.existing_share_number || '—')} • ಮುದ್ರಣ: ${esc(printDate)}</div>` : `<div>ಮುದ್ರಣ ದಿನಾಂಕ: ${esc(printDate)}</div>`}
       </div>
-      <div class="contact-box">
-        <div>ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಿ</div>
-        <div>ಶೇರು ವಿಭಾಗ ಅಧಿಕಾರಿ</div>
-        <div>ಶ್ರೀ ಎಮ್. ಎನ್. ಪೊದ್ದಾರ</div>
-        <div>ಮೊ ನಂ :- +916362267344</div>
+      <div class="contact-card">
+        <div class="contact-hdr">ಹೆಚ್ಚಿನ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಿ (Contact)</div>
+        <div class="contact-body">
+          <div>ಶೇರು ವಿಭಾಗ ಅಧಿಕಾರಿ</div>
+          <div>ಶ್ರೀ ಎಮ್. ಎನ್. ಪೊದ್ದಾರ</div>
+          <div>ಮೊ ನಂ :- +916362267344</div>
+        </div>
       </div>
     </div>
   </div>
