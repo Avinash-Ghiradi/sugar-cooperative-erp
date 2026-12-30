@@ -8,20 +8,75 @@ import OfficialShareholderIDCard, { OfficialSocietySeal } from '../IDCards/Offic
 import { printShareholderHistoryReport } from './shareholderHistoryPrint';
 import { printVarasaDocumentsChecklist } from '../Varasa/varasaDocumentsPrint';
 import { printVargavaneDocumentsChecklist } from '../Vargavane/vargavaneDocumentsPrint';
+import SmartBiometricCaptureModal from '../Common/SmartBiometricCaptureModal';
 import {
   User, Edit, Coins, CreditCard, CalendarCheck, PackageCheck, FileSpreadsheet,
   X, Printer, Contact, CheckCircle2, ShieldCheck, MapPin, Phone, Building2,
   BookOpen, FileText, Fingerprint, Users2, History, ArrowRightLeft, Stamp,
-  Clock, ArrowRight, Award, GitMerge, SlidersHorizontal, AlertCircle, XCircle
+  Clock, ArrowRight, Award, GitMerge, SlidersHorizontal, AlertCircle, XCircle,
+  Camera, Upload, Trash2, Crop, RefreshCw, FileSignature
 } from 'lucide-react';
 
 export default function ShareholderProfile({ shareholderId, onClose, initialTab = 'ledger', onEditRecord }) {
-  const { setActiveModule } = useAuth();
+  const { setActiveModule, showToast } = useAuth();
   const [profile, setProfile] = useState(null);
   const [activeTab, setActiveTab] = useState(initialTab || 'ledger');
   const [loading, setLoading] = useState(true);
   const [idCardSide, setIdCardSide] = useState('Front');
   const [idCardSeal, setIdCardSeal] = useState(true);
+  const [savingBiometric, setSavingBiometric] = useState({ photo: false, signature: false, thumb: false });
+  const [captureModalConfig, setCaptureModalConfig] = useState({
+    open: false,
+    type: 'photo',
+    title: '',
+    initialImage: null
+  });
+
+  const handleOpenBiometricCapture = (type, currentImage = null) => {
+    const titles = {
+      photo: 'ಶೇರುದಾರರ ಭಾವಚಿತ್ರ (Shareholder Photo)',
+      signature: 'ಶೇರುದಾರರ ಸಹಿ (Shareholder Signature)',
+      thumb: 'ಹೆಬ್ಬೆಟ್ಟಿನ ಗುರುತು (Thumb Impression)'
+    };
+    setCaptureModalConfig({
+      open: true,
+      type,
+      title: titles[type] || 'ಬಯೋಮೆಟ್ರಿಕ್ ಕ್ಯಾಪ್ಚರ್',
+      initialImage: currentImage || null
+    });
+  };
+
+  const handleSaveBiometricField = async (type, dataUrl) => {
+    const currentSh = profile?.shareholder;
+    if (!currentSh) return;
+    const targetId = currentSh.shareholder_id || currentSh.id;
+    const fieldMap = {
+      photo: { photo_url: dataUrl, photo_updated: dataUrl ? 'Yes' : 'No' },
+      signature: { signature_url: dataUrl, signature_updated: dataUrl ? 'Yes' : 'No' },
+      thumb: { thumb_url: dataUrl, thumb_updated: dataUrl ? 'Yes' : 'No' }
+    };
+    const updates = fieldMap[type];
+    if (!updates) return;
+
+    setSavingBiometric(prev => ({ ...prev, [type]: true }));
+    try {
+      const updatedSh = { ...currentSh, ...updates };
+      await ApiService.updateShareholder(targetId, updatedSh);
+      setProfile(prev => (prev ? { ...prev, shareholder: updatedSh } : prev));
+      if (showToast) {
+        const msgMap = {
+          photo: dataUrl ? 'ಭಾವಚಿತ್ರ ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!' : 'ಭಾವಚಿತ್ರ ತೆಗೆದುಹಾಕಲಾಗಿದೆ!',
+          signature: dataUrl ? 'ಸಹಿ ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!' : 'ಸಹಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ!',
+          thumb: dataUrl ? 'ಹೆಬ್ಬೆಟ್ಟಿನ ಗುರುತು ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!' : 'ಹೆಬ್ಬೆಟ್ಟಿನ ಗುರುತು ತೆಗೆದುಹಾಕಲಾಗಿದೆ!'
+        };
+        showToast(msgMap[type]);
+      }
+    } catch (err) {
+      if (showToast) showToast('ಸೇವ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ: ' + (err?.message || err), 'error');
+    } finally {
+      setSavingBiometric(prev => ({ ...prev, [type]: false }));
+    }
+  };
 
   // ID Card Print Options: layout (A4 / PVC), size (85.6x54 / 95x65), and sides (both / front / back)
   const [printLayout, setPrintLayout] = useState(() => {
@@ -782,6 +837,255 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     ? 'ಲ್ಯಾಮಿನೇಷನ್ ಪೌಚ್ ಅಳತೆ (95.0mm × 65.0mm Pouch) • Attested with Official Stamp & Signatures'
                     : 'Standard Statutory Cooperative ID Card Dimensions (85.6mm × 54.0mm CR80) • Attested with Official Stamp & Signatures'}
                 </p>
+              </div>
+
+              {/* Section 6: Quick Upload / Camera Capture for Shareholder Photo, Signature & Thumb Impression */}
+              <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                  <h3 className="font-bold text-slate-200 text-xs flex items-center gap-2">
+                    <Fingerprint className="w-4 h-4 text-emerald-400" />
+                    <span>6. Shareholder Photo, Signature &amp; Thumb Impression (ಭಾವಚಿತ್ರ, ಸಹಿ ಮತ್ತು ಹೆಬ್ಬೆರಳಿನ ಗುರುತು)</span>
+                  </h3>
+                  <span className="text-[11px] text-slate-400">
+                    ಇಲ್ಲಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ತಕ್ಷಣ ಗುರುತಿನ ಚೀಟಿಯಲ್ಲಿ ತೋರಿಸುತ್ತದೆ &amp; ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೇವ್ ಆಗುತ್ತದೆ
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {/* 1. Photo */}
+                  <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col items-center text-center hover:border-emerald-500/40 transition-all shadow-md">
+                    <div className="w-full flex items-center justify-between mb-3 text-xs">
+                      <span className="font-bold text-slate-200 flex items-center gap-1.5">
+                        <Camera className="w-3.5 h-3.5 text-emerald-400" /> Photo (ಭಾವಚಿತ್ರ)
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${sh.photo_url ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-900 text-slate-500 border border-slate-800'}`}>
+                        {sh.photo_url ? '✓ Uploaded' : 'Pending'}
+                      </span>
+                    </div>
+
+                    <div
+                      onClick={() => handleOpenBiometricCapture('photo', sh.photo_url)}
+                      className="w-28 h-32 rounded-xl border-2 border-dashed border-slate-700 overflow-hidden bg-slate-900 flex items-center justify-center relative mb-3 cursor-pointer group hover:border-emerald-500/50 transition-colors"
+                      title="ಕ್ಲಿಕ್ ಮಾಡಿ - ಕ್ಯಾಮೆರಾ / ಎಡಿಟ್ & AI ಕ್ರಾಪ್"
+                    >
+                      {sh.photo_url ? (
+                        <>
+                          <img src={sh.photo_url} alt="Shareholder Photo" className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Crop className="w-5 h-5 text-white" />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center p-2 text-slate-500 group-hover:text-emerald-400 transition-colors">
+                          <User className="w-8 h-8 mx-auto mb-1 opacity-40 text-emerald-400" />
+                          <span className="text-[10px] font-medium">ಕ್ಲಿಕ್ ಮಾಡಿ / ಕ್ಯಾಪ್ಚರ್</span>
+                        </div>
+                      )}
+                      {savingBiometric.photo && (
+                        <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center">
+                          <RefreshCw className="w-5 h-5 text-emerald-400 animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="w-full flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBiometricCapture('photo')}
+                        className="w-full py-1.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>ಕ್ಯಾಮರಾ &amp; AI ಕ್ರಾಪ್</span>
+                      </button>
+                      <div className="w-full flex items-center gap-1.5">
+                        <label className="flex-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-[11px] font-medium cursor-pointer transition-all flex items-center justify-center gap-1 border border-slate-700">
+                          <Upload className="w-3 h-3 text-emerald-400" />
+                          <span>ಫೈಲ್ ಅಪ್ಲೋಡ್</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                const r = new FileReader();
+                                r.onload = ev => handleOpenBiometricCapture('photo', ev.target.result);
+                                r.readAsDataURL(f);
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {sh.photo_url && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveBiometricField('photo', '')}
+                            className="p-1.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 rounded-xl transition-colors cursor-pointer"
+                            title="Remove Photo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2. Signature */}
+                  <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col items-center text-center hover:border-sky-500/40 transition-all shadow-md">
+                    <div className="w-full flex items-center justify-between mb-3 text-xs">
+                      <span className="font-bold text-slate-200 flex items-center gap-1.5">
+                        <FileSignature className="w-3.5 h-3.5 text-sky-400" /> Signature (ಸಹಿ)
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${sh.signature_url ? 'bg-sky-950 text-sky-400 border border-sky-800' : 'bg-slate-900 text-slate-500 border border-slate-800'}`}>
+                        {sh.signature_url ? '✓ Uploaded' : 'Pending'}
+                      </span>
+                    </div>
+
+                    <div
+                      onClick={() => handleOpenBiometricCapture('signature', sh.signature_url)}
+                      className="w-full h-32 rounded-xl border-2 border-dashed border-slate-700 overflow-hidden bg-slate-900 flex items-center justify-center relative mb-3 p-2 cursor-pointer group hover:border-sky-500/50 transition-colors"
+                      title="ಕ್ಲಿಕ್ ಮಾಡಿ - ಕ್ಯಾಮೆರಾ / ಎಡಿಟ್ & AI ಕ್ರಾಪ್"
+                    >
+                      {sh.signature_url ? (
+                        <>
+                          <img src={sh.signature_url} alt="Shareholder Signature" className="max-w-full max-h-full object-contain bg-white/95 rounded p-1" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Crop className="w-5 h-5 text-white" />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center p-2 text-slate-500 group-hover:text-sky-400 transition-colors">
+                          <FileSignature className="w-8 h-8 mx-auto mb-1 opacity-40 text-sky-400" />
+                          <span className="text-[10px] font-medium">ಕ್ಲಿಕ್ ಮಾಡಿ / ಕ್ಯಾಪ್ಚರ್</span>
+                        </div>
+                      )}
+                      {savingBiometric.signature && (
+                        <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center">
+                          <RefreshCw className="w-5 h-5 text-sky-400 animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="w-full flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBiometricCapture('signature')}
+                        className="w-full py-1.5 px-3 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>ಕ್ಯಾಮರಾ &amp; AI ಕ್ರಾಪ್</span>
+                      </button>
+                      <div className="w-full flex items-center gap-1.5">
+                        <label className="flex-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-[11px] font-medium cursor-pointer transition-all flex items-center justify-center gap-1 border border-slate-700">
+                          <Upload className="w-3 h-3 text-sky-400" />
+                          <span>ಫೈಲ್ ಅಪ್ಲೋಡ್</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                const r = new FileReader();
+                                r.onload = ev => handleOpenBiometricCapture('signature', ev.target.result);
+                                r.readAsDataURL(f);
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {sh.signature_url && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveBiometricField('signature', '')}
+                            className="p-1.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 rounded-xl transition-colors cursor-pointer"
+                            title="Remove Signature"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3. Thumb Impression */}
+                  <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col items-center text-center hover:border-purple-500/40 transition-all shadow-md">
+                    <div className="w-full flex items-center justify-between mb-3 text-xs">
+                      <span className="font-bold text-slate-200 flex items-center gap-1.5">
+                        <Fingerprint className="w-3.5 h-3.5 text-purple-400" /> Thumb (ಹೆಬ್ಬೆರಳು)
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${sh.thumb_url ? 'bg-purple-950 text-purple-400 border border-purple-800' : 'bg-slate-900 text-slate-500 border border-slate-800'}`}>
+                        {sh.thumb_url ? '✓ Uploaded' : 'Pending'}
+                      </span>
+                    </div>
+
+                    <div
+                      onClick={() => handleOpenBiometricCapture('thumb', sh.thumb_url)}
+                      className="w-28 h-32 rounded-xl border-2 border-dashed border-slate-700 overflow-hidden bg-slate-900 flex items-center justify-center relative mb-3 p-1 cursor-pointer group hover:border-purple-500/50 transition-colors"
+                      title="ಕ್ಲಿಕ್ ಮಾಡಿ - ಕ್ಯಾಮೆರಾ / ಎಡಿಟ್ & AI ಕ್ರಾಪ್"
+                    >
+                      {sh.thumb_url ? (
+                        <>
+                          <img src={sh.thumb_url} alt="Thumb Impression" className="w-full h-full object-contain bg-white/95 rounded p-0.5" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Crop className="w-5 h-5 text-white" />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center p-2 text-slate-500 group-hover:text-purple-400 transition-colors">
+                          <Fingerprint className="w-8 h-8 mx-auto mb-1 opacity-40 text-purple-400" />
+                          <span className="text-[10px] font-medium">ಕ್ಲಿಕ್ ಮಾಡಿ / ಕ್ಯಾಪ್ಚರ್</span>
+                        </div>
+                      )}
+                      {savingBiometric.thumb && (
+                        <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center">
+                          <RefreshCw className="w-5 h-5 text-purple-400 animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="w-full flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBiometricCapture('thumb')}
+                        className="w-full py-1.5 px-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>ಕ್ಯಾಮರಾ &amp; AI ಕ್ರಾಪ್</span>
+                      </button>
+                      <div className="w-full flex items-center gap-1.5">
+                        <label className="flex-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-[11px] font-medium cursor-pointer transition-all flex items-center justify-center gap-1 border border-slate-700">
+                          <Upload className="w-3 h-3 text-purple-400" />
+                          <span>ಫೈಲ್ ಅಪ್ಲೋಡ್</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                const r = new FileReader();
+                                r.onload = ev => handleOpenBiometricCapture('thumb', ev.target.result);
+                                r.readAsDataURL(f);
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {sh.thumb_url && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveBiometricField('thumb', '')}
+                            className="p-1.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 rounded-xl transition-colors cursor-pointer"
+                            title="Remove Thumb Impression"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -1901,6 +2205,15 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
       </div>,
       document.body
     )}
+
+    <SmartBiometricCaptureModal
+      isOpen={captureModalConfig.open}
+      onClose={() => setCaptureModalConfig(prev => ({ ...prev, open: false }))}
+      onCapture={(dataUrl) => handleSaveBiometricField(captureModalConfig.type, dataUrl)}
+      type={captureModalConfig.type}
+      title={captureModalConfig.title}
+      initialImage={captureModalConfig.initialImage}
+    />
   </>
   );
 }
