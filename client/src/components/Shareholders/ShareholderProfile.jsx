@@ -1829,7 +1829,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     <div className="id-card-print-single">
                       <OfficialShareholderIDCard
                         shareholder={sh}
-                        side="Front"
+                        side="Back"
                         showSeal={idCardSeal}
                         cardSize={cardSize}
                         scale={1}
@@ -1841,7 +1841,7 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
                     <div className="id-card-print-single">
                       <OfficialShareholderIDCard
                         shareholder={sh}
-                        side="Back"
+                        side="Front"
                         showSeal={idCardSeal}
                         cardSize={cardSize}
                         scale={1}
