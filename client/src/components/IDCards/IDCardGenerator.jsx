@@ -11,10 +11,11 @@ import OfficialShareholderIDCard, {
   compressLogoImage
 } from './OfficialShareholderIDCard';
 import { getCompanyLogo } from '../../services/organizationService';
+import { printIdCardApplicationForm } from './idCardApplicationPrint';
 import {
   Contact, Printer, Search, RefreshCw, CheckCircle2, ShieldCheck, QrCode,
   BookOpen, Eye, Image as ImageIcon, SlidersHorizontal, RotateCw, X, Download, Filter,
-  Upload, Trash2, Check, Sparkles, Cloud
+  Upload, Trash2, Check, Sparkles, Cloud, FileText
 } from 'lucide-react';
 
 export default function IDCardGenerator() {
@@ -816,6 +817,16 @@ export default function IDCardGenerator() {
           >
             <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
             <span className="hidden sm:inline">ನವೀಕರಿಸಿ</span>
+          </button>
+
+          {/* Common ID Card Application Form Print Button */}
+          <button
+            onClick={() => printIdCardApplicationForm(null)}
+            className="flex items-center gap-1.5 px-3 py-2 bg-teal-950/80 hover:bg-teal-900/90 text-teal-200 border border-teal-700/80 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
+            title="ಸದಸ್ಯರು ಗುರುತಿನ ಚೀಟಿ ಪಡೆಯಲು ತುಂಬುವ ಸಾಮಾನ್ಯ ಅರ್ಜಿ ನಮೂನೆ ಮುದ್ರಿಸಿ (Print Common ID Card Application Form)"
+          >
+            <FileText className="w-3.5 h-3.5 text-teal-400" />
+            <span>ಗುರುತಿನ ಚೀಟಿ ಅರ್ಜಿ ನಮೂನೆ (Blank Form)</span>
           </button>
 
           {/* Print Button */}
