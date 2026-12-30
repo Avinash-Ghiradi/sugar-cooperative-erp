@@ -9,6 +9,7 @@ import VargavaneTransferModal from './VargavaneTransferModal';
 import VargavanePrintModal from './VargavanePrintModal';
 import RegisterListPrintModal from '../Common/RegisterListPrintModal';
 import VargavaneDocxExportModal from './VargavaneDocxExportModal';
+import { printVargavaneDocumentsChecklist } from './vargavaneDocumentsPrint';
 import {
   ArrowRightLeft, Search, Plus, CheckCircle2, Clock, X, Save, Lock,
   Download, Upload, Filter, Printer, Trash2, Edit3, User, MapPin,
@@ -668,6 +669,15 @@ export default function VargavaneTransferModule() {
             title="ವರ್ಗಾವಣೆ ಶೇರು ವರ್ಗಾವಣೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Vargavane List)"
           >
             <Printer className="w-3.5 h-3.5 text-blue-400" /> ಪಟ್ಟಿಯನ್ನು ಮುದ್ರಿಸಿ (Print List)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => printVargavaneDocumentsChecklist(null)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-950/70 hover:bg-teal-900/90 text-teal-200 rounded-xl text-xs font-bold border border-teal-700/80 transition-all cursor-pointer shadow-sm"
+            title="ವರ್ಗಾವಣೆ ಅರ್ಜಿಗೆ ಸಲ್ಲಿಸಬೇಕಾದ ದಾಖಲೆಗಳ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Vargavane Documents Checklist)"
+          >
+            <FileText className="w-3.5 h-3.5 text-teal-400" /> ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Checklist)
           </button>
 
           <button

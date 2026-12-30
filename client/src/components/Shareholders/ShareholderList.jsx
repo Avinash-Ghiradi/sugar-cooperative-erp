@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import ShareholderProfile from './ShareholderProfile';
 import { printVarasaDocumentsChecklist } from '../Varasa/varasaDocumentsPrint';
+import { printVargavaneDocumentsChecklist } from '../Vargavane/vargavaneDocumentsPrint';
 import ShareholderForm from './ShareholderForm';
 import ErrorBoundary from '../Common/ErrorBoundary';
 import ResetConfirmModal from '../Common/ResetConfirmModal';
@@ -1372,6 +1373,13 @@ export default function ShareholderList({ initialShowMerge = false }) {
                               className="p-1 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded transition-colors"
                             >
                               <FileText className="w-3.5 h-3.5 text-amber-400" />
+                            </button>
+                            <button
+                              onClick={() => printVargavaneDocumentsChecklist(sh)}
+                              title="ಶೇರು ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Vargavane Documents Checklist)"
+                              className="p-1 text-slate-400 hover:text-sky-400 hover:bg-slate-800 rounded transition-colors"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-sky-400" />
                             </button>
                           </>
                         )}

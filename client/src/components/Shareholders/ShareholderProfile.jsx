@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import OfficialShareholderIDCard, { OfficialSocietySeal } from '../IDCards/OfficialShareholderIDCard';
 import { printShareholderHistoryReport } from './shareholderHistoryPrint';
 import { printVarasaDocumentsChecklist } from '../Varasa/varasaDocumentsPrint';
+import { printVargavaneDocumentsChecklist } from '../Vargavane/vargavaneDocumentsPrint';
 import {
   User, Edit, Coins, CreditCard, CalendarCheck, PackageCheck, FileSpreadsheet,
   X, Printer, Contact, CheckCircle2, ShieldCheck, MapPin, Phone, Building2,
@@ -356,6 +357,16 @@ export default function ShareholderProfile({ shareholderId, onClose, initialTab 
             >
               <FileText className="w-4 h-4 text-teal-400" />
               <span>ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ</span>
+            </button>
+
+            {/* Print Vargavane Documents Checklist Button */}
+            <button
+              onClick={() => printVargavaneDocumentsChecklist(sh)}
+              className="px-3.5 py-1.5 text-sky-200 hover:text-white bg-sky-950/70 hover:bg-sky-900/90 border border-sky-700/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              title="ಈ ಶೇರುದಾರರ ವಿವರಗಳೊಂದಿಗೆ ಶೇರು ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Vargavane Documents Checklist)"
+            >
+              <FileText className="w-4 h-4 text-sky-400" />
+              <span>ವರ್ಗಾವಣೆ ದಾಖಲೆ ಪಟ್ಟಿ</span>
             </button>
 
             {/* Print Card Button (available when on ID Card tab) */}
