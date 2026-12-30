@@ -9,9 +9,10 @@ import {
   Users, Search, Filter, Plus, FileSpreadsheet, Printer, ChevronLeft, ChevronRight,
   Eye, Edit, Contact, CheckCircle2, XCircle, RefreshCw, BookOpen, Layers, Check, Download, Upload, Trash2, AlertTriangle,
   History, GitMerge, ArrowUpDown, ArrowUp, ArrowDown, BarChart3, Sparkles,
-  Lock, ShieldCheck, EyeOff, KeyRound, ChevronsLeft, ChevronsRight, X, Smartphone, Table as TableIcon, SlidersHorizontal, RotateCcw
+  Lock, ShieldCheck, EyeOff, KeyRound, ChevronsLeft, ChevronsRight, X, Smartphone, Table as TableIcon, SlidersHorizontal, RotateCcw, FileText
 } from 'lucide-react';
 import ShareholderProfile from './ShareholderProfile';
+import { printVarasaDocumentsChecklist } from '../Varasa/varasaDocumentsPrint';
 import ShareholderForm from './ShareholderForm';
 import ErrorBoundary from '../Common/ErrorBoundary';
 import ResetConfirmModal from '../Common/ResetConfirmModal';
@@ -1354,16 +1355,25 @@ export default function ShareholderList({ initialShowMerge = false }) {
                             <Contact className="w-3.5 h-3.5" />
                           </button>
                         ) : (
-                          <button
-                            onClick={() => {
-                              setActiveProfileId(sh.shareholder_id || sh.id);
-                              setActiveProfileTab('id_card');
-                            }}
-                            title="ಗುರುತಿನ ಚೀಟಿ (Print Official Statutory ID Card)"
-                            className="p-1 text-slate-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded transition-colors"
-                          >
-                            <Contact className="w-3.5 h-3.5 text-emerald-400" />
-                          </button>
+                          <>
+                            <button
+                              onClick={() => {
+                                setActiveProfileId(sh.shareholder_id || sh.id);
+                                setActiveProfileTab('id_card');
+                              }}
+                              title="ಗುರುತಿನ ಚೀಟಿ (Print Official Statutory ID Card)"
+                              className="p-1 text-slate-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded transition-colors"
+                            >
+                              <Contact className="w-3.5 h-3.5 text-emerald-400" />
+                            </button>
+                            <button
+                              onClick={() => printVarasaDocumentsChecklist(sh)}
+                              title="ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Varasa Documents Checklist)"
+                              className="p-1 text-slate-400 hover:text-amber-400 hover:bg-slate-800 rounded transition-colors"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-amber-400" />
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>

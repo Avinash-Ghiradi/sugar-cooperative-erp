@@ -1135,15 +1135,6 @@ export default function VarasaTransferModule() {
 
                         <button
                           type="button"
-                          onClick={() => printVarasaDocumentsChecklist(v)}
-                          className="p-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-700/60 transition-colors cursor-pointer"
-                          title="ಈ ಶೇರುದಾರರ ವಿವರಗಳೊಂದಿಗೆ ವರಸಾ ದಾಖಲೆ ಪಟ್ಟಿ ಮುದ್ರಿಸಿ (Print Checklist with Shareholder Details)"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-amber-400" />
-                        </button>
-
-                        <button
-                          type="button"
                           onClick={() => setPrintSlipTransfer({ ...v, sl_no: v.sl_no || (idx + 1) })}
                           className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
                           title="ಶೇರು ವಾರಸಾ ದಾಖಲಾತಿ ಕಡತ ಮುದ್ರಣ (Varasa 12-Page Complete Bundle Print)"
