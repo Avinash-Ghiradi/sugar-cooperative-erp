@@ -176,6 +176,8 @@ export default function StaffAttendanceCalendar({
   const [availableCameras, setAvailableCameras] = useState([]);
   const [selectedCameraId, setSelectedCameraId] = useState('');
   const [recentScans, setRecentScans] = useState([]);
+  const [lastScanBanner, setLastScanBanner] = useState(null);
+  const scanBannerTimerRef = useRef(null);
   const qrScannerRef = useRef(null);
   const lastScanRef = useRef({ code: '', time: 0 });
 
@@ -458,6 +460,15 @@ export default function StaffAttendanceCalendar({
 
     if (!matched) {
       playScanChime(false);
+      try { navigator.vibrate?.([180]); } catch {}
+      if (scanBannerTimerRef.current) clearTimeout(scanBannerTimerRef.current);
+      setLastScanBanner({
+        ok: false,
+        title: 'ಸಿಬ್ಬಂದಿ ID ಪತ್ತೆಯಾಗಿಲ್ಲ!',
+        subtitle: `ಕೋಡ್: "${extracted}"`,
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+      scanBannerTimerRef.current = setTimeout(() => setLastScanBanner(null), 4000);
       showToast(`ಸಿಬ್ಬಂದಿ ID "${extracted}" ಪತ್ತೆಯಾಗಿಲ್ಲ!`, 'error');
       return;
     }
@@ -474,7 +485,21 @@ export default function StaffAttendanceCalendar({
     }
 
     playScanChime(true);
+    try { navigator.vibrate?.([90, 40, 90]); } catch {}
     const meta = STATUS_META[scanStatus] || STATUS_META.P;
+    const scanTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (scanBannerTimerRef.current) clearTimeout(scanBannerTimerRef.current);
+    setLastScanBanner({
+      ok: true,
+      name: matched.name,
+      empId: matched.employee_id || eKey,
+      department: matched.department || 'Staff',
+      photo: matched.photo_url || matched.photo || '',
+      date: targetDate,
+      statusLabel: `${meta.code} - ${meta.labelKn}`,
+      time: scanTime
+    });
+    scanBannerTimerRef.current = setTimeout(() => setLastScanBanner(null), 5000);
     showToast(`${matched.name} (${matched.employee_id || eKey}) — ${targetDate}: ${meta.labelKn} (${meta.code}) ಗುರುತಿಸಲಾಗಿದೆ!`, 'success');
 
     setRecentScans(prev => [
@@ -1163,6 +1188,45 @@ export default function StaffAttendanceCalendar({
                 <span>{cameraOpen ? 'ಕ್ಯಾಮೆರಾ ಮುಚ್ಚಿ (Stop Camera)' : 'ಕ್ಯಾಮೆರಾ QR ಸ್ಕ್ಯಾನರ್ ತೆರೆಯಿರಿ (Open Camera)'}</span>
               </button>
               </div>
+
+              {lastScanBanner && (
+                <div
+                  className={`p-3 rounded-xl border-2 shadow-lg animate-pulse transition-all ${
+                    lastScanBanner.ok
+                      ? 'bg-emerald-600/25 border-emerald-400 text-emerald-100'
+                      : 'bg-rose-600/25 border-rose-400 text-rose-100'
+                  }`}
+                >
+                  {lastScanBanner.ok ? (
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg font-black shrink-0 shadow">
+                        ✓
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                          ✓ ಸ್ಕ್ಯಾನ್ ಯಶಸ್ವಿ! (SCANNED) • {lastScanBanner.time}
+                        </div>
+                        <div className="text-sm font-black text-white truncate">
+                          {lastScanBanner.name} ({lastScanBanner.empId})
+                        </div>
+                        <div className="text-[11px] text-emerald-200 font-semibold">
+                          {lastScanBanner.date} • {lastScanBanner.statusLabel}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center text-lg font-black shrink-0 shadow">
+                        ✕
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-black text-rose-200">{lastScanBanner.title}</div>
+                        <div className="text-[11px] text-rose-300">{lastScanBanner.subtitle} • {lastScanBanner.time}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {cameraOpen && (
                 <div className="p-2.5 bg-slate-900 border border-slate-700 rounded-xl space-y-2">
