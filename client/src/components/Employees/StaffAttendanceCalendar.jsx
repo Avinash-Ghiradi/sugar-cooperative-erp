@@ -128,6 +128,7 @@ export default function StaffAttendanceCalendar({
   employees = [],
   initialEmployee = null,
   initialViewMode = 'calendar',
+  autoOpenScanner = false,
   showToast = () => {}
 }) {
   const now = new Date();
@@ -197,6 +198,17 @@ export default function StaffAttendanceCalendar({
       setViewMode(initialViewMode);
     }
   }, [initialViewMode]);
+
+  const scannerBoxRef = useRef(null);
+  useEffect(() => {
+    if (autoOpenScanner) {
+      setViewMode('calendar');
+      setCameraOpen(true);
+      setTimeout(() => {
+        scannerBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
+  }, [autoOpenScanner]);
 
   useEffect(() => {
     if (!selectedEmpKey && employees.length > 0) {
@@ -1107,6 +1119,7 @@ export default function StaffAttendanceCalendar({
               </form>
 
               {/* Camera QR Toggle */}
+              <div ref={scannerBoxRef}>
               <button
                 type="button"
                 onClick={() => setCameraOpen(v => !v)}
@@ -1119,6 +1132,7 @@ export default function StaffAttendanceCalendar({
                 <Camera className="w-4 h-4" />
                 <span>{cameraOpen ? 'ಕ್ಯಾಮೆರಾ ಮುಚ್ಚಿ (Stop Camera)' : 'ಕ್ಯಾಮೆರಾ QR ಸ್ಕ್ಯಾನರ್ ತೆರೆಯಿರಿ (Open Camera)'}</span>
               </button>
+              </div>
 
               {cameraOpen && (
                 <div className="p-2.5 bg-slate-900 border border-slate-700 rounded-xl space-y-2">

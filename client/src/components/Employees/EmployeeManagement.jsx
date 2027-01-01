@@ -596,14 +596,28 @@ export default function EmployeeManagement() {
             <IndianRupee className="w-4 h-4" />
             <span>ವೇತನ ಅಪ್‌ಡೇಟ್ & 12% PF (Salary & PF)</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('scanner')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'scanner'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
+                : 'bg-slate-900 text-emerald-300 border border-emerald-700/60 hover:bg-slate-800'
+            }`}
+          >
+            <QrCode className="w-4 h-4" />
+            <span>ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್ ಹಾಜರಾತಿ (Scan Employee Card)</span>
+          </button>
         </div>
       </div>
 
-      {(activeTab === 'attendance' || activeTab === 'salary') ? (
+      {(activeTab === 'attendance' || activeTab === 'salary' || activeTab === 'scanner') ? (
         <StaffAttendanceCalendar
           employees={employees}
           initialEmployee={calendarInitialEmp}
           initialViewMode={activeTab === 'salary' ? 'salary' : 'calendar'}
+          autoOpenScanner={activeTab === 'scanner'}
           showToast={showToast}
         />
       ) : (
