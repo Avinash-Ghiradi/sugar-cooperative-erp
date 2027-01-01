@@ -1253,8 +1253,8 @@ export default function EmployeeManagement() {
 
       {/* 5. Official Staff ID Card Generator Modal (Just like Shareholders!) */}
       {showIdCardModal && selectedEmpForCard && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-950 border-2 border-emerald-500 w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4 my-8 animate-fadeIn text-slate-100">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-950 border-2 border-emerald-500 w-full max-w-4xl rounded-3xl shadow-2xl p-4 sm:p-5 space-y-3 my-auto max-h-[94vh] overflow-y-auto animate-fadeIn text-slate-100">
             {/* Modal Header: Clean Title + Primary Print & Close on Top Row */}
             <div className="flex items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
               <div className="flex items-center gap-3 min-w-0">
