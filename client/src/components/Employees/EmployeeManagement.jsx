@@ -1255,29 +1255,62 @@ export default function EmployeeManagement() {
       {showIdCardModal && selectedEmpForCard && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-950 border-2 border-emerald-500 w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4 my-8 animate-fadeIn text-slate-100">
-            {/* Modal Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-emerald-300 flex items-center gap-2">
+            {/* Modal Header: Clean Title + Primary Print & Close on Top Row */}
+            <div className="flex items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
                   <Printer className="w-5 h-5 text-emerald-400" />
-                  <span>ಅಧಿಕೃತ ಸಿಬ್ಬಂದಿ ಗುರುತಿನ ಚೀಟಿ (Official Staff Identity Card)</span>
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  #{selectedEmpForCard.employee_id} - {selectedEmpForCard.name} ({selectedEmpForCard.designation})
-                </p>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-extrabold text-emerald-300 truncate">
+                    ಅಧಿಕೃತ ಸಿಬ್ಬಂದಿ ಗುರುತಿನ ಚೀಟಿ (Official Staff Identity Card)
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-slate-400">
+                    <span className="font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-md">
+                      {selectedEmpForCard.employee_id}
+                    </span>
+                    <span className="font-semibold text-slate-200">{selectedEmpForCard.name}</span>
+                    {selectedEmpForCard.designation && (
+                      <span className="text-slate-400">• {selectedEmpForCard.designation}</span>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Toolbar Controls */}
-              <div className="flex items-center gap-2 flex-wrap">
-                {/* Orientation Toggle: Portrait (ಲಂಬ) / Landscape (ಅಡ್ಡ) */}
-                <div className="flex bg-slate-900 p-0.5 rounded-xl border border-slate-800 text-xs font-semibold">
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handlePrintStaffCard}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/60 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02]"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span className="hidden sm:inline">ಪ್ರಿಂಟ್ ಮಾಡಿ (Print ID Card)</span>
+                  <span className="sm:hidden">ಪ್ರಿಂಟ್</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowIdCardModal(false)}
+                  className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white cursor-pointer transition-colors"
+                  title="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Organized Toolbar Controls Bar */}
+            <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+              {/* Left Group: Orientation + Sides */}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Orientation Toggle */}
+                <div className="flex bg-slate-950/80 p-0.5 rounded-xl border border-slate-800 text-[11px] font-semibold">
                   <button
                     type="button"
                     onClick={() => {
                       setCardOrientation('portrait');
                       try { localStorage.setItem('sugar_erp_staff_card_orientation', 'portrait'); } catch (e) {}
                     }}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                       cardOrientation === 'portrait' ? 'bg-amber-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
                     }`}
                     title="ಲಂಬ ವಿನ್ಯಾಸ (Portrait - 54x85.6mm)"
@@ -1290,7 +1323,7 @@ export default function EmployeeManagement() {
                       setCardOrientation('landscape');
                       try { localStorage.setItem('sugar_erp_staff_card_orientation', 'landscape'); } catch (e) {}
                     }}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                       cardOrientation === 'landscape' ? 'bg-amber-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
                     }`}
                     title="ಅಡ್ಡ ವಿನ್ಯಾಸ (Landscape - 85.6x54mm)"
@@ -1300,66 +1333,83 @@ export default function EmployeeManagement() {
                 </div>
 
                 {/* Side Toggle: Front / Back / Both */}
-                <div className="flex bg-slate-900 p-0.5 rounded-xl border border-slate-800 text-xs font-semibold">
+                <div className="flex bg-slate-950/80 p-0.5 rounded-xl border border-slate-800 text-[11px] font-semibold">
                   <button
+                    type="button"
                     onClick={() => setCardSide('front')}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
-                      cardSide === 'front' ? 'bg-emerald-600 text-white' : 'text-slate-400'
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      cardSide === 'front' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    ಮುಂಭಾಗ (Front)
+                    ಮುಂಭಾಗ
                   </button>
                   <button
+                    type="button"
                     onClick={() => setCardSide('back')}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
-                      cardSide === 'back' ? 'bg-emerald-600 text-white' : 'text-slate-400'
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      cardSide === 'back' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    ಹಿಂಬದಿ (Back)
+                    ಹಿಂಬದಿ
                   </button>
                   <button
+                    type="button"
                     onClick={() => setCardSide('both')}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
-                      cardSide === 'both' ? 'bg-emerald-600 text-white' : 'text-slate-400'
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      cardSide === 'both' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    ಎರಡೂ ಬದಿ (Both)
+                    ಎರಡೂ ಬದಿ
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Group: Paper Format + Toggles + Design */}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Print Layout Format Toggle: CR80 PVC Card vs A4 Sheet */}
+                <div className="flex bg-slate-950/80 p-0.5 rounded-xl border border-slate-800 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setPrintLayout('cr80')}
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                      printLayout === 'cr80' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                    title="Standard CR80 PVC Plastic Card (54x85.6mm / 85.6x54mm)"
+                  >
+                    <span>🪪 CR80 (PVC)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintLayout('a4')}
+                    className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                      printLayout === 'a4' ? 'bg-teal-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                    title="A4 Paper Sheet with Cut and Fold Guides"
+                  >
+                    <span>📄 A4 ಶೀಟ್</span>
                   </button>
                 </div>
 
-                {/* Seal Toggle */}
+                {/* Seal & QR Toggles */}
                 <button
+                  type="button"
                   onClick={() => setShowSeal(!showSeal)}
-                  className={`px-2.5 py-1 text-xs rounded-xl border transition-colors cursor-pointer ${
-                    showSeal ? 'bg-emerald-950 border-emerald-600 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400'
+                  className={`px-2.5 py-1.5 text-[11px] font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                    showSeal ? 'bg-emerald-950/80 border-emerald-600 text-emerald-300' : 'bg-slate-950/80 border-slate-700 text-slate-400'
                   }`}
                 >
                   ಸೀಲ್: {showSeal ? 'ON' : 'OFF'}
                 </button>
 
-                {/* Print Layout Format Toggle: CR80 PVC Card vs A4 Sheet */}
-                <div className="flex bg-slate-900 p-0.5 rounded-xl border border-slate-800 text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setPrintLayout('cr80')}
-                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
-                      printLayout === 'cr80' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                    title="Standard CR80 PVC Plastic Card (54x85.6mm / 85.6x54mm)"
-                  >
-                    <span>🪪 CR80 ಕಾರ್ಡ್ (PVC)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPrintLayout('a4')}
-                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
-                      printLayout === 'a4' ? 'bg-teal-600 text-white font-bold shadow' : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                    title="A4 Paper Sheet with Cut and Fold Guides"
-                  >
-                    <span>📄 A4 ಶೀಟ್ (Cut & Fold)</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowQrCode(!showQrCode)}
+                  className={`px-2.5 py-1.5 text-[11px] font-bold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+                    showQrCode ? 'bg-emerald-950/80 border-emerald-600 text-emerald-300' : 'bg-slate-950/80 border-slate-700 text-slate-400'
+                  }`}
+                >
+                  QR: {showQrCode ? 'ON' : 'OFF'}
+                </button>
 
                 {/* Backgrounds & Design Customizer Button */}
                 <button
@@ -1368,38 +1418,11 @@ export default function EmployeeManagement() {
                     syncStaffIdCardSettingsFromCloud().then(s => { if (s) setStaffCardSettings(s); });
                     setShowCustomizerModal(true);
                   }}
-                  className="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow transition-all"
+                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow transition-all whitespace-nowrap"
                   title="Upload Custom Front / Back Backgrounds, Logo, and MD Signature"
                 >
-                  <Palette className="w-4 h-4" />
-                  <span>🎨 ಹಿನ್ನೆಲೆ & ವಿನ್ಯಾಸ (Design)</span>
-                </button>
-
-                {/* QR Toggle */}
-                <button
-                  onClick={() => setShowQrCode(!showQrCode)}
-                  className={`px-2.5 py-1 text-xs rounded-xl border transition-colors cursor-pointer ${
-                    showQrCode ? 'bg-emerald-950 border-emerald-600 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400'
-                  }`}
-                >
-                  ಹಾಜರಾತಿ QR: {showQrCode ? 'ON' : 'OFF'}
-                </button>
-
-                {/* Print Button - Uses dedicated Print Portal */}
-                <button
-                  onClick={handlePrintStaffCard}
-                  className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer transition-all"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>ಪ್ರಿಂಟ್ ಮಾಡಿ (Print ID Card)</span>
-                </button>
-
-                {/* Close Button */}
-                <button
-                  onClick={() => setShowIdCardModal(false)}
-                  className="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white"
-                >
-                  <X className="w-5 h-5" />
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>ಹಿನ್ನೆಲೆ &amp; ವಿನ್ಯಾಸ</span>
                 </button>
               </div>
             </div>
