@@ -18,6 +18,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { CloudDbService } from '../../services/cloudDb';
+import { RealtimeSyncService } from '../../services/realtimeSync';
 import { detectKarnatakaHoliday, getMonthHolidays } from '../../services/karnatakaHolidays';
 
 const STORAGE_KEY = 'sugar_erp_staff_attendance_v1';
@@ -277,9 +278,9 @@ export default function StaffAttendanceCalendar({
     persistHolidaysConfig(include2nd4thSat, nextCustom);
   };
 
-  const loadFromCloud = async () => {
+  const loadFromCloud = useCallback(async (silent = false) => {
     if (!CloudDbService.isEnabled()) return;
-    setIsSyncing(true);
+    if (!silent) setIsSyncing(true);
     try {
       const [cloudAtt, cloudHol, cloudSal] = await Promise.all([
         CloudDbService.getCollection('staff_attendance').catch(() => null),
@@ -326,15 +327,40 @@ export default function StaffAttendanceCalendar({
         });
       }
     } catch (e) {
-      console.warn('Staff attendance cloud sync failed:', e);
+      if (!silent) console.warn('Staff attendance cloud sync failed:', e);
     } finally {
-      setIsSyncing(false);
+      if (!silent) setIsSyncing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadFromCloud();
-  }, [monthKey]);
+    loadFromCloud(false);
+
+    const pollInterval = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        loadFromCloud(true);
+      }
+    }, 4000);
+
+    const onFocusOrVisible = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        loadFromCloud(true);
+      }
+    };
+
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const unsubRealtime = RealtimeSyncService.subscribe('staff_attendance', () => {
+      loadFromCloud(true);
+    });
+
+    return () => {
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      if (typeof unsubRealtime === 'function') unsubRealtime();
+    };
+  }, [monthKey, loadFromCloud]);
 
   const selectedEmployee = useMemo(
     () => employees.find(e => getEmpKey(e) === selectedEmpKey) || employees[0] || null,
@@ -389,7 +415,11 @@ export default function StaffAttendanceCalendar({
         empKey,
         days: daysObj,
         updated_at: new Date().toISOString()
+      }).then(() => {
+        RealtimeSyncService.notify('staff_attendance', 'UPDATE', { mKey, empKey });
       }).catch(() => {});
+    } else {
+      RealtimeSyncService.notify('staff_attendance', 'UPDATE', { mKey, empKey });
     }
   }, []);
 
