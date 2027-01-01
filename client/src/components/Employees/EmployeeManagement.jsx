@@ -478,14 +478,14 @@ export default function EmployeeManagement() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition-all shadow cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shadow cursor-pointer"
               title="Export staff details to CSV"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-              <span>ಎಕ್ಸೆಲ್ ರಫ್ತು (CSV)</span>
+              <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
+              <span className="truncate">ಎಕ್ಸೆಲ್ ರಫ್ತು (CSV)</span>
             </button>
 
             <button
@@ -498,17 +498,17 @@ export default function EmployeeManagement() {
                   showToast('ಐಡಿ ಕಾರ್ಡ್ ಮುದ್ರಿಸಲು ಯಾವುದೇ ಸಿಬ್ಬಂದಿ ಇಲ್ಲ', 'error');
                 }
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-teal-900/60 hover:bg-teal-800/80 text-teal-200 border border-teal-600 rounded-xl text-xs font-semibold transition-all shadow cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 bg-teal-900/60 hover:bg-teal-800/80 text-teal-200 border border-teal-600 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shadow cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-teal-400" />
-              <span>ಸಿಬ್ಬಂದಿ ID ಕಾರ್ಡ್ ಪ್ರಿಂಟರ್</span>
+              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-400 shrink-0" />
+              <span className="truncate">ಸಿಬ್ಬಂದಿ ID ಕಾರ್ಡ್ ಪ್ರಿಂಟರ್</span>
             </button>
 
             <button
               onClick={handleOpenAdd}
-              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950 transition-all cursor-pointer"
+              className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950 transition-all cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>ಹೊಸ ಉದ್ಯೋಗಿ ನೋಂದಣಿ (Add Staff)</span>
             </button>
           </div>
@@ -556,58 +556,58 @@ export default function EmployeeManagement() {
             </div>
           </div>
         </div>
-        {/* Section Tabs: Staff Directory vs Attendance Calendar */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+        {/* Section Tabs: Neat 2x2 grid on mobile, inline row on desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 pt-2.5 border-t border-slate-800/80">
           <button
             type="button"
             onClick={() => setActiveTab('directory')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer ${
               activeTab === 'directory'
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
                 : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
             }`}
           >
-            <User className="w-4 h-4" />
-            <span>ಸಿಬ್ಬಂದಿ ಪಟ್ಟಿ (Staff Directory)</span>
+            <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">ಸಿಬ್ಬಂದಿ ಪಟ್ಟಿ (Directory)</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('attendance')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer ${
               activeTab === 'attendance'
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
                 : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
             }`}
           >
-            <Calendar className="w-4 h-4" />
-            <span>ಹಾಜರಾತಿ ಕ್ಯಾಲೆಂಡರ್ (Attendance / Leave / EL / Absent)</span>
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">ಹಾಜರಾತಿ ಕ್ಯಾಲೆಂಡರ್</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('salary')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer ${
               activeTab === 'salary'
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
                 : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
             }`}
           >
-            <IndianRupee className="w-4 h-4" />
-            <span>ವೇತನ ಅಪ್‌ಡೇಟ್ & 12% PF (Salary & PF)</span>
+            <IndianRupee className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">ವೇತನ &amp; 12% PF</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('scanner')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all cursor-pointer ${
               activeTab === 'scanner'
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950'
                 : 'bg-slate-900 text-emerald-300 border border-emerald-700/60 hover:bg-slate-800'
             }`}
           >
-            <QrCode className="w-4 h-4" />
-            <span>ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್ ಹಾಜರಾತಿ (Scan Employee Card)</span>
+            <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್ ಹಾಜರಾತಿ</span>
           </button>
         </div>
       </div>

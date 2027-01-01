@@ -803,45 +803,46 @@ export default function StaffAttendanceCalendar({
         </div>
 
         {/* View Mode Switch + Sync + Export */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex bg-slate-900 p-0.5 rounded-xl border border-slate-800 text-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-3 sm:flex bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] sm:text-xs gap-1 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setViewMode('calendar')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`px-2 sm:px-2.5 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
                 viewMode === 'calendar' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <User className="w-3.5 h-3.5" />
-              <span>ಕ್ಯಾಲೆಂಡರ್ & ಸ್ಕ್ಯಾನರ್</span>
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">ಕ್ಯಾಲೆಂಡರ್</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('summary')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`px-2 sm:px-2.5 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
                 viewMode === 'summary' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
-              <span>ಎಲ್ಲಾ ಸಿಬ್ಬಂದಿ</span>
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">ಎಲ್ಲಾ ಸಿಬ್ಬಂದಿ</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('salary')}
-              className={`px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`px-2 sm:px-2.5 py-1.5 rounded-lg font-bold flex items-center justify-center gap-1 cursor-pointer transition-all ${
                 viewMode === 'salary' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <IndianRupee className="w-3.5 h-3.5" />
-              <span>ವೇತನ ಲೆಕ್ಕಾಚಾರ (Salary)</span>
+              <IndianRupee className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">ವೇತನ (Salary)</span>
             </button>
           </div>
 
+          <div className="flex items-center justify-end gap-2">
           <button
             type="button"
-            onClick={loadFromCloud}
+            onClick={() => loadFromCloud(false)}
             disabled={isSyncing}
-            className="p-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-slate-300 cursor-pointer"
+            className="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-slate-300 cursor-pointer"
             title="Refresh from Cloud"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-emerald-400' : ''}`} />
@@ -855,6 +856,7 @@ export default function StaffAttendanceCalendar({
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>ಎಕ್ಸೆಲ್ (.xlsx)</span>
           </button>
+          </div>
         </div>
       </div>
 
