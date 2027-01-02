@@ -72,6 +72,27 @@ function sanitizeCellValue(key, val) {
   return String(val);
 }
 
+const SHAREHOLDER_SELECT_COLS = [
+  'id', 'book_no', 'sl_no', 'share_no', 'shareholder_name', 'gender',
+  'aadhaar_card_no', 'reg_date', 'receipt_no', 'receipt_amount', 'date',
+  'reciept', 'amount', 'total_amount', 'remaining_balance', 'new_shares_count',
+  'number_of_shares', 'schedule_cast', 'address', 'place', 'taluk',
+  'district', 'pin_code', 'circle', 'member_type', 'relationship',
+  'tharava_date', 'tharava_no', 'mobile_no', 'nominee_name',
+  'nominee_aadhaar_no', 'nominee_mobile_no', 'nominee_address',
+  'status', 'created_at', 'updated_at'
+].join(',');
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchAllShareholders() {
   const headers = {
     'apikey': SUPABASE_ANON_KEY,
@@ -80,7 +101,7 @@ async function fetchAllShareholders() {
     'Prefer': 'count=exact'
   };
 
-  const headRes = await fetch(`${SUPABASE_URL}/rest/v1/shareholders?select=id&limit=1`, { headers });
+  const headRes = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/shareholders?select=id&limit=1`, { headers }, 15000);
   if (!headRes.ok) {
     throw new Error(`HTTP ${headRes.status} counting shareholders: ${await headRes.text()}`);
   }
@@ -92,27 +113,45 @@ async function fetchAllShareholders() {
   if (total === 0) return [];
 
   const batchSize = 1000;
-  const allRecords = [];
-
+  const offsets = [];
   for (let offset = 0; offset < total; offset += batchSize) {
-    const to = Math.min(offset + batchSize - 1, total - 1);
-    let chunk = null;
-    for (let attempt = 1; attempt <= 3 && !chunk; attempt++) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/shareholders?order=id.asc`, {
-          headers: { ...headers, 'Range': `${offset}-${to}` }
-        });
-        if (res.ok) {
-          const parsed = await res.json();
-          if (Array.isArray(parsed)) chunk = parsed;
-        }
-      } catch (e) {
-        if (attempt < 3) await new Promise(r => setTimeout(r, 1000));
-      }
-    }
-    if (chunk && chunk.length > 0) allRecords.push(...chunk);
+    offsets.push(offset);
   }
-  return allRecords;
+
+  const resultsByIdx = new Array(offsets.length);
+  const concurrency = 4;
+  let nextIdx = 0;
+
+  async function worker() {
+    while (nextIdx < offsets.length) {
+      const idx = nextIdx++;
+      const offset = offsets[idx];
+      const to = Math.min(offset + batchSize - 1, total - 1);
+      let chunk = null;
+      for (let attempt = 1; attempt <= 3 && !chunk; attempt++) {
+        try {
+          const res = await fetchWithTimeout(
+            `${SUPABASE_URL}/rest/v1/shareholders?select=${SHAREHOLDER_SELECT_COLS}&order=id.asc`,
+            { headers: { ...headers, 'Range': `${offset}-${to}` } },
+            20000
+          );
+          if (res.ok) {
+            const parsed = await res.json();
+            if (Array.isArray(parsed)) chunk = parsed;
+          } else {
+            const errTxt = await res.text().catch(() => '');
+            console.warn(`Shareholders batch ${offset}-${to} HTTP ${res.status}: ${errTxt}`);
+          }
+        } catch (e) {
+          if (attempt < 3) await new Promise(r => setTimeout(r, 800));
+        }
+      }
+      resultsByIdx[idx] = chunk || [];
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, offsets.length) }, () => worker()));
+  return resultsByIdx.flat();
 }
 
 async function fetchCollection(moduleName) {
@@ -122,13 +161,13 @@ async function fetchCollection(moduleName) {
 
   while (true) {
     const url = `${SUPABASE_URL}/rest/v1/audit_logs?module=eq.${encodeURIComponent(moduleName)}&order=id.desc&limit=${pageSize}&offset=${offset}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       headers: {
         'apikey': SUPABASE_ANON_KEY,
         'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
         'Content-Type': 'application/json'
       }
-    });
+    }, 20000);
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} fetching ${moduleName}: ${await res.text()}`);
     }
@@ -248,31 +287,40 @@ async function main() {
     }
   ];
 
-  console.log(`Exporting Shareholders modules for ${today} -> ${targetDir}`);
+  console.log(`[${new Date().toISOString()}] Exporting Shareholders modules for ${today} -> ${targetDir}`);
 
-  // 0. All Shareholders Master List
-  const allShareholdersRaw = await fetchAllShareholders();
-  const allShareholders = allShareholdersRaw.map(s => {
-    const stLower = String(s.status || '').toLowerCase();
-    const isDeactivated = Boolean(s.is_merged_secondary || s.merged_into || s.is_disabled || stLower === 'inactive' || stLower === 'merged' || stLower.includes('ನಿಷ್ಕ್ರಿಯ'));
-    const target = s.merged_into_share_no || s.merged_into || '';
-    return {
-      ...s,
-      account_status: isDeactivated
-        ? `Account Deactivated${target ? ` (Merged into #${target})` : ''}`
-        : (s.is_merged ? 'Active (Merged)' : (s.status || 'Active'))
-    };
-  });
-  const masterFile = `0_All_Shareholders_Master_${today}.xlsx`;
-  const masterCols = ['share_no', 'account_status', 'book_no', 'sl_no', 'shareholder_name', 'place', 'taluk', 'circle', 'schedule_cast', 'number_of_shares', 'share_amount', 'admission_fee', 'total_amount', 'receipt_no', 'date', 'tharava_no', 'tharava_date', 'status', 'merged_into_share_no', 'mobile', 'aadhaar_no', 'ownership'];
-  writeExcelFile(allShareholders, path.join(targetDir, masterFile), 'All Shareholders', masterCols);
-  console.log(`  [OK] ${masterFile} (${allShareholders.length} records)`);
-
+  // Export the 4 fast modules first so they always complete in < 3 seconds
   for (const mod of modules) {
-    const records = await fetchCollection(mod.moduleName);
-    const outPath = path.join(targetDir, mod.fileName);
-    writeExcelFile(records, outPath, mod.sheetName, mod.priorityCols);
-    console.log(`  [OK] ${mod.fileName} (${records.length} records)`);
+    try {
+      const records = await fetchCollection(mod.moduleName);
+      const outPath = path.join(targetDir, mod.fileName);
+      writeExcelFile(records, outPath, mod.sheetName, mod.priorityCols);
+      console.log(`  [OK] ${mod.fileName} (${records.length} records)`);
+    } catch (err) {
+      console.error(`  [ERR] ${mod.fileName}:`, err.message);
+    }
+  }
+
+  // Export All Shareholders Master List (lightweight columns without base64 images)
+  try {
+    const allShareholdersRaw = await fetchAllShareholders();
+    const allShareholders = allShareholdersRaw.map(s => {
+      const stLower = String(s.status || '').toLowerCase();
+      const isDeactivated = Boolean(s.is_merged_secondary || s.merged_into || s.is_disabled || stLower === 'inactive' || stLower === 'merged' || stLower.includes('ನಿಷ್ಕ್ರಿಯ'));
+      const target = s.merged_into_share_no || s.merged_into || '';
+      return {
+        ...s,
+        account_status: isDeactivated
+          ? `Account Deactivated${target ? ` (Merged into ${target})` : ''}`
+          : (s.is_merged ? 'Active (Merged)' : (s.status || 'Active'))
+      };
+    });
+    const masterFile = `0_All_Shareholders_Master_${today}.xlsx`;
+    const masterCols = ['share_no', 'account_status', 'book_no', 'sl_no', 'shareholder_name', 'place', 'taluk', 'circle', 'schedule_cast', 'number_of_shares', 'share_amount', 'admission_fee', 'total_amount', 'receipt_no', 'date', 'tharava_no', 'tharava_date', 'status', 'merged_into_share_no', 'mobile', 'aadhaar_no', 'ownership'];
+    writeExcelFile(allShareholders, path.join(targetDir, masterFile), 'All Shareholders', masterCols);
+    console.log(`  [OK] ${masterFile} (${allShareholders.length} records)`);
+  } catch (err) {
+    console.error(`  [ERR] 0_All_Shareholders_Master:`, err.message);
   }
   console.log('Done!');
 }
